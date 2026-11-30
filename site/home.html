@@ -1,8 +1,8 @@
 <header><div><a class="brand" href="home.html">LLMDeploy<small>ASCEND · DEPLOYMENT NOTES</small></a><div class="home-header-links"><a href="../docs/deployments/README.md">部署文档</a><a class="source" href="https://github.com/ai-v5/LLMDeploy">GitHub ↗</a></div></div></header>
 <main id="content" class="home-content">
-  <div class="eyebrow">A5 / ASCEND 950DT</div>
   <h1>昇腾大模型部署实践</h1>
   <p class="home-intro">按模型与推理框架选择部署方案，查看对应的配方、版本锁定和验证范围。</p>
+  <h2>文本生成</h2>
   <table class="framework-table" aria-label="模型与推理框架部署方案">
     <colgroup><col class="model-col"><col class="deepinfer-col"><col class="vllm-col"></colgroup>
     <thead><tr><th scope="col">模型</th><th scope="col">DeepInfer</th><th scope="col">vLLM Ascend</th></tr></thead>
@@ -21,6 +21,10 @@
     </tr></tbody>
   </table>
   <p class="home-note">DeepInfer 双机方案已做有限原生推理验证，双机在线 API 尚未验收；P/D 分离使用文本 checkpoint 参考路径。</p>
+  <section aria-labelledby="video-generation">
+    <h2 id="video-generation">视频生成</h2>
+    <p><a class="scheme-link" href="../docs/guides/minimax-h3.md">MiniMax-H3 Ref2VA · 参考图生成音视频 →</a></p>
+  </section>
   <div class="home-bottom"><a class="home-button" href="../docs/deployments/README.md">查看部署文档 →</a><span>部署经验分享 · 新环境需重新验证</span></div>
   <p class="home-scope">不构成兼容性、稳定性、性能或生产可用性保证。性能数据、凭据、机器身份和私有资料不公开。</p>
 </main>
