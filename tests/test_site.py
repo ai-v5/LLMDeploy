@@ -80,6 +80,12 @@ class SiteTests(unittest.TestCase):
             output = Path(tmp) / 'site'
             self.assertEqual(build(output), len(config['pages']))
             documents = {p['output']: Document((output / p['output']).read_text(encoding='utf-8')) for p in config['pages']}
+            guide_url = config['url'] + 'minimax-h3.html'
+            self.assertIn(guide_url, documents['index.html'].links)
+            self.assertIn(guide_url, documents['deployments.html'].links)
+            guide_links = {link for link in documents['minimax-h3.html'].links if link.startswith(config['url'])}
+            self.assertEqual(guide_links, {config['url'], config['url'] + 'deployments.html',
+                                           guide_url, config['url'] + 'sitemap.xml'})
             expected = set(documents) | {'assets/style.css', 'assets/home.css', 'assets/analytics.js', 'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', []))
             self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}, expected)
             for name, document in documents.items():

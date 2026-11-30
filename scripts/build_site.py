@@ -122,7 +122,13 @@ def build(output, root=ROOT):
         nav = '<p>DEPLOYMENT NOTES</p>' + ''.join('<a' + (' class="active" aria-current="page"' if p == page else '') + ' href="' + html.escape(config['url'] + p['output']) + '">' + html.escape(p['title']) + '</a>' for p in config['pages'])
         meta = '<meta name="google-site-verification" content="' + verification + '">' if verification else ''
         content = ''.join(links.result)
-        if not landing:
+        if page.get('layout') == 'article':
+            home = html.escape(config['url'])
+            content = f'''<header><div><a class="brand" href="{home}">LLMDeploy</a></div></header>
+<div class="layout"><nav aria-label="文档目录"><a href="{home}">首页</a><a href="{home}deployments.html">部署方案索引</a></nav>
+<main id="content">{content}</main></div>
+<footer>LLMDeploy · 原创内容 AGPL-3.0-only，上游保留原许可</footer>'''
+        elif not landing:
             content = f'''<header><div><a class="brand" href="{config['url']}">LLMDeploy<small>ASCEND · DEPLOYMENT NOTES</small></a><a class="source" href="{config['repository']}">View on GitHub ↗</a></div></header>
 <div class="layout"><nav aria-label="文档目录">{nav}<div class="nav-note">已使用经验分享<br>A5 / 950DT · A2 / A3 待验证<br>敏感信息不提供</div></nav><main id="content"><div class="eyebrow">DOCUMENTATION / 昇腾部署实践</div>{content}
 <div class="document-source">本文源于仓库文档 · <a href="{config['repository']}/blob/{config['branch']}/{page['source']}">查看 Markdown 源文件</a><br>仅分享已使用经验；新环境与新工件需重新验证。敏感信息不提供。</div></main></div>
