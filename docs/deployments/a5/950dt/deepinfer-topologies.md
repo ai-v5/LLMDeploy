@@ -4,6 +4,24 @@
 
 本文只公开部署方法、工件身份和功能边界。性能结果、容量测试结果、曲线、原始收据和机器身份不公开。历史单机 API 仍按[原指南](deepinfer.md)使用，多副本服务池仍按[服务池指南](deepinfer-pool.md)操作。
 
+## 1202 单机八卡部署记录
+
+2026-12-02 在 Linux aarch64、单机 8 张 Ascend 950DT 上重新构建 DeepInfer，并完成原生文本 prefill 和 decode。运行拓扑为 DP8 / EP8 / CP1 / ENP8，使用固定 MTP5。验收覆盖单机离线推理。
+
+| 项目 | 固定版本或配置 |
+| --- | --- |
+| DeepInfer | [上游提交 `70081482`](https://github.com/deepseek-ai/DeepInfer/commit/700814822b63fd04b73146b7deb346380cd90351)，依赖子模块按该提交的 gitlink 固定 |
+| 模型 | DeepSeek-V4.1-Flash-1017，revision `1bae0e1088993b9b82de08f59de5be5a34e42170)，按[权重文件清单](../../../../recipes/deepseek-v4.1-flash-1017/model-files.json)核对 |
+| 本机构建 | CANN 9.3、GCC 13.4、Python 3.12、PyTorch 2.13.0+cpu、torch-npu 2.13.0、Triton 3.7.1 |
+
+部署时把以下兼容处理纳入构建和启动检查。
+
+1. **Engram 权重加载**。在 Ascend 上把 checkpoint 的 Engram 加载副本暂存在 CPU，DeepEP 写入时使用 host-to-device 拷贝，运行时表保留在 NPU。处理范围是 DeepInfer 模型加载和 DeepEP-Ascend 的 Engram 写入。可以参照[已有的暂存实现](https://github.com/ai-v5/deepinfer_ascend/blob/b1203ac1bcc57df099d6e336255bf6a7b6e9bb83/patches/ascend/deepep-engram-host-staging.patch)，并针对 1202 锁定的子模块重新构建。
+2. **CANN 和编译器**。按安装的 CANN 头文件核对 DeepGEMM-Ascend 的 `aclnnGemmSyrkGetWorkspaceSize`。1202 测试环境的签名要求 `cubeMathType`，BF16 调用传 `0`。让需要 GCC 13 的 Bisheng 编译和 JIT 链接使用配套头文件、启动对象及库路径，分别检查 DeepEP、DeepGEMM 和 TileLang，包含 `-shared` 与 `--shared`。
+3. **新环境验收**。依 [上游构建入口](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/README.md#build-from-source)重建 native 扩展和 vendor 依赖。先验证八卡通信、Engram 分配和模型加载，再用合成文本验证 prefill 与 decode。配套驱动、固件或 CANN 工具链变化后重新验证通信和 JIT。
+
+1202 的在线 API、双机 P/D 分离和 EP16 混部待验收。下方三拓扑指南记录的是另一份固定源码的验证。
+
 ## 三种拓扑怎么区分
 
 | 方案 | 物理资源 | 引擎与 rank | 当前用途和边界 |
