@@ -14,10 +14,19 @@ class Document(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.links, self.ids, self.meta, self.scripts = [], set(), {}, []
+        self.lang, self.canonical, self.alternates, self.language_links = None, None, {}, {}
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'html':
+            self.lang = attrs.get('lang')
+        if tag == 'link' and attrs.get('rel') == 'canonical':
+            self.canonical = attrs['href']
+        if tag == 'link' and attrs.get('rel') == 'alternate':
+            self.alternates[attrs['hreflang']] = attrs['href']
+        if tag == 'a' and 'hreflang' in attrs:
+            self.language_links[attrs['hreflang']] = (attrs['href'], attrs.get('aria-current'))
         if 'id' in attrs:
             self.ids.add(attrs['id'])
         if 'href' in attrs:
@@ -30,13 +39,27 @@ class Document(HTMLParser):
 
 class SiteTests(unittest.TestCase):
     def test_reject_private_and_duplicate_publish_inputs(self):
-        for source, output in [('local/receipt.md', 'receipt.html'), ('../README.md', 'index.html'),
-                               ('docs/../local/token.md', 'index.html'), ('README.md', '../index.html')]:
-            with self.subTest(source=source), self.assertRaises(ValueError):
-                pages({'pages': [{'source': source, 'output': output}]})
-        config = {'pages': [{'source': 'README.md', 'output': 'index.html'}] * 2}
-        with self.assertRaises(ValueError):
-            pages(config)
+        def entry(source, output, english='docs/en/guide.md'):
+            return {'source': source, 'output': output,
+                    'en': {'source': english, 'title': 'Guide', 'description': 'Deployment guide'}}
+
+        invalid = [
+            entry('local/receipt.md', 'receipt.html'), entry('../README.md', 'guide.html'),
+            entry('docs/../local/token.md', 'guide.html'), entry('README.md', '../guide.html'),
+            entry('README.md', 'guide.html', 'local/receipt.md'),
+            entry('README.md', 'guide.html', 'docs/en/../../local/token.md'),
+            entry('README.md', 'en/guide.html'),
+            {'source': 'README.md', 'output': 'guide.html'},
+        ]
+        for page in invalid:
+            with self.subTest(page=page), self.assertRaises(ValueError):
+                pages({'pages': [page]})
+        for first, second in [
+            (entry('README.md', 'guide.html'), entry('docs/x.md', 'guide.html', 'docs/en/x.md')),
+            (entry('README.md', 'guide.html'), entry('docs/x.md', 'other.html')),
+        ]:
+            with self.assertRaises(ValueError):
+                pages({'pages': [first, second]})
 
     def test_future_platforms_are_not_advertised_as_validated(self):
         catalog = json.loads((ROOT / 'recipes/catalog.json').read_text(encoding='utf-8'))
@@ -46,12 +69,17 @@ class SiteTests(unittest.TestCase):
         self.assertIn('A3', text)
 
     def test_landing_template_is_allowed_only_as_the_homepage(self):
-        self.assertEqual(pages({'pages': [{'source': 'site/home.html', 'output': 'index.html'}]}),
-                         {'site/home.html': 'index.html'})
-        for source, output in [('site/other.html', 'index.html'), ('site/home.html', 'other.html'),
-                               ('local/home.html', 'index.html')]:
-            with self.subTest(source=source, output=output), self.assertRaises(ValueError):
-                pages({'pages': [{'source': source, 'output': output}]})
+        home = {'source': 'site/home.html', 'output': 'index.html',
+                'en': {'source': 'site/home.en.html', 'title': 'Home', 'description': 'LLMDeploy'}}
+        self.assertEqual(pages({'pages': [home]}),
+                         {'site/home.html': 'index.html', 'site/home.en.html': 'en/index.html'})
+        for invalid in [
+            {**home, 'source': 'site/other.html'}, {**home, 'source': 'README.md'},
+            {**home, 'output': 'other.html'},
+            {**home, 'en': {**home['en'], 'source': 'docs/en/guide.md'}},
+        ]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                pages({'pages': [invalid]})
 
     @unittest.skipUnless(importlib.util.find_spec('markdown'), 'Install site/requirements.txt for Pages verification')
     def test_landing_page_shows_core_deployments_without_documentation_chrome(self):
@@ -60,17 +88,18 @@ class SiteTests(unittest.TestCase):
             build(output)
             text = (output / 'index.html').read_text(encoding='utf-8')
             self.assertIn('class="landing"', text)
-            for unwanted in ['aria-label="文档目录"', '目录与导航', '本地检查', '共用服务与运维', 'document-source']:
+            for unwanted in ['aria-label="文档目录"', 'document-source']:
                 self.assertNotIn(unwanted, text)
             for topology in ['单机 8 卡', '单机 5 卡', 'TP1 / DP5 / EP5', '8P＋8D 分离', '16 卡 EP16 混部']:
                 self.assertIn(topology, text)
-            self.assertIn('https://ai-v5.github.io/LLMDeploy/a5/950dt/vllm-five-card.html', Document(text).links)
-            self.assertIn('五卡专家映射补丁', (output / 'a5/950dt/vllm-five-card.html').read_text(encoding='utf-8'))
+            for model_or_engine in ['DeepSeek-V4.1-Flash-1017', 'DeepInfer', 'vLLM Ascend', 'MiniMax-H3']:
+                self.assertIn(model_or_engine, text)
             self.assertIn('双机在线 API 尚未验收', text)
-            self.assertEqual(text.count('<table '), 1)
-            self.assertIn('<th scope="col">DeepInfer</th>', text)
-            self.assertIn('<th scope="col">vLLM Ascend</th>', text)
-            self.assertIn('<th scope="row" class="model-cell">DeepSeek V4.1', text)
+            self.assertIn('五卡专家映射补丁', (output / 'a5/950dt/vllm-five-card.html').read_text(encoding='utf-8'))
+            self.assertIn('https://ai-v5.github.io/LLMDeploy/a5/950dt/vllm-five-card.html', Document(text).links)
+            english = (output / 'en/index.html').read_text(encoding='utf-8')
+            self.assertIn('View December 2 deployment record', english)
+            self.assertIn('Online API verification is pending', english)
             self.assertIn('aria-label="文档目录"', (output / 'a5/950dt/deepinfer.html').read_text(encoding='utf-8'))
 
     @unittest.skipUnless(importlib.util.find_spec('markdown'), 'Install site/requirements.txt for Pages verification')
@@ -78,14 +107,33 @@ class SiteTests(unittest.TestCase):
         config = json.loads((ROOT / 'site/config.json').read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'site'
-            self.assertEqual(build(output), len(config['pages']))
-            documents = {p['output']: Document((output / p['output']).read_text(encoding='utf-8')) for p in config['pages']}
-            guide_url = config['url'] + 'minimax-h3.html'
-            self.assertIn(guide_url, documents['index.html'].links)
-            self.assertIn(guide_url, documents['deployments.html'].links)
-            guide_links = {link for link in documents['minimax-h3.html'].links if link.startswith(config['url'])}
-            self.assertEqual(guide_links, {config['url'], config['url'] + 'deployments.html',
-                                           guide_url, config['url'] + 'sitemap.xml'})
+            self.assertEqual(build(output), 2 * len(config['pages']))
+            names = {prefix + page['output'] for prefix in ('', 'en/') for page in config['pages']}
+            documents = {name: Document((output / name).read_text(encoding='utf-8')) for name in names}
+            def public_url(name):
+                return config['url'] + (name.removesuffix('index.html') if name in ('index.html', 'en/index.html') else name)
+
+            for page in config['pages']:
+                zh, en = page['output'], 'en/' + page['output']
+                expected_alternates = {'zh-CN': public_url(zh), 'en': public_url(en), 'x-default': public_url(zh)}
+                for name, lang in ((zh, 'zh-CN'), (en, 'en')):
+                    doc = documents[name]
+                    self.assertEqual(doc.lang, lang)
+                    self.assertEqual(doc.canonical, public_url(name))
+                    self.assertEqual(doc.alternates, expected_alternates)
+                    self.assertEqual(doc.language_links, {
+                        key: (expected_alternates[key], 'page' if key == lang else None)
+                        for key in ('zh-CN', 'en')
+                    })
+            for prefix in ('', 'en/'):
+                guide_url = public_url(prefix + 'minimax-h3.html')
+                self.assertIn(guide_url, documents[prefix + 'index.html'].links)
+                self.assertIn(guide_url, documents[prefix + 'deployments.html'].links)
+                anchors = ('1202-单机八卡部署记录', '单机与-pd-的公开-api-入口', 'ep16需要怎样的启动器') if not prefix else (
+                    '1202-single-node-deployment', 'single-node-and-pd-api', 'ep16-launch')
+                for anchor in anchors:
+                    self.assertIn(public_url(prefix + 'a5/950dt/deepinfer-topologies.html') + '#' + anchor,
+                                  documents[prefix + 'index.html'].links)
             expected = set(documents) | {'assets/style.css', 'assets/home.css', 'assets/analytics.js', 'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', []))
             self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}, expected)
             for name, document in documents.items():
@@ -99,13 +147,15 @@ class SiteTests(unittest.TestCase):
                         continue
                     relative = link[len(config['url']):] if link.startswith(config['url']) else name + link
                     url = urlsplit(relative)
-                    target = unquote(url.path) or 'index.html'
+                    target = unquote(url.path)
+                    if not target or target.endswith('/'):
+                        target += 'index.html'
                     self.assertTrue((output / target).is_file(), (name, link))
                     if url.fragment and target in documents:
                         self.assertIn(unquote(url.fragment), documents[target].ids, (name, link))
             urls = ET.parse(output / 'sitemap.xml').findall('{*}url/{*}loc')
             self.assertEqual(len(urls), len(documents))
-            self.assertEqual(len({u.text for u in urls}), len(documents))
+            self.assertEqual({u.text for u in urls}, {public_url(name) for name in documents})
             with self.assertRaises(FileExistsError):
                 build(output)
 
