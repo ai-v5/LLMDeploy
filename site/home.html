@@ -1,31 +1,47 @@
-<header><div><a class="brand" href="home.html">LLMDeploy<small>ASCEND · DEPLOYMENT NOTES</small></a><div class="home-header-links"><a href="../docs/deployments/README.md">部署文档</a><a class="source" href="https://github.com/ai-v5/LLMDeploy">GitHub ↗</a></div></div></header>
-<main id="content" class="home-content">
-  <h1>昇腾大模型部署实践</h1>
-  <p class="home-intro">按模型与推理框架选择部署方案，查看对应的配方、版本锁定和验证范围。</p>
-  <h2>文本生成</h2>
-  <table class="framework-table" aria-label="模型与推理框架部署方案">
-    <colgroup><col class="model-col"><col class="deepinfer-col"><col class="vllm-col"></colgroup>
-    <thead><tr><th scope="col">模型</th><th scope="col">DeepInfer</th><th scope="col">vLLM Ascend</th></tr></thead>
-    <tbody><tr>
-      <th scope="row" class="model-cell">DeepSeek V4.1<br><span>Flash-1017</span></th>
-      <td>
-        <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md">单机 8 卡 P/D 混部 <span aria-hidden="true">→</span></a>
-        <div class="related-links"><a href="../docs/deployments/a5/950dt/deepinfer-topologies.md#1202-单机八卡部署记录">1202 部署记录</a><span>·</span><a href="../docs/deployments/a5/950dt/deepinfer.md">API 指南</a><span>·</span><a href="../docs/deployments/a5/950dt/deepinfer-pool.md">独立副本池</a></div>
-        <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md#单机与-pd-的公开-api-入口">双机 8P＋8D 分离 <span aria-hidden="true">→</span></a>
-        <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md#ep16需要怎样的启动器">双机 16 卡 EP16 混部 <span aria-hidden="true">→</span></a>
-      </td>
-      <td>
-        <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm.md">单机 8 卡 <span aria-hidden="true">→</span></a><p class="cell-note">TP1 / DP8 / EP8</p>
-        <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-five-card.md">单机 5 卡 <span aria-hidden="true">→</span></a><p class="cell-note">TP1 / DP5 / EP5</p>
-      </td>
-    </tr></tbody>
-  </table>
-  <p class="home-note">DeepInfer 双机方案已做有限原生推理验证，双机在线 API 尚未验收；P/D 分离使用文本 checkpoint 参考路径。</p>
-  <section aria-labelledby="video-generation">
-    <h2 id="video-generation">视频生成</h2>
-    <p><a class="scheme-link" href="../docs/guides/minimax-h3.md">MiniMax-H3 Ref2VA · 参考图生成音视频 →</a></p>
+<main id="content">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>昇腾大模型<br>部署实践</h1>
+        <p>从单机到多机，按模型和推理引擎查找部署配方、固定版本与验收范围。</p>
+        <div class="hero-actions">
+          <a class="primary-action" href="#deployments">浏览部署方案 <span aria-hidden="true">↓</span></a>
+          <a class="secondary-action" href="../docs/deployments/a5/950dt/deepinfer-topologies.md#1202-单机八卡部署记录">查看 1202 部署记录 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="topology" aria-label="单机八卡部署">
+        <div class="topology-caption"><span>DeepInfer</span><span>DP8 / EP8</span></div>
+        <div class="node"><div class="chips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="node-label"><strong>Ascend 950DT</strong><span>单机 · 8 卡</span></div></div>
+      </figure>
+    </div>
   </section>
-  <div class="home-bottom"><a class="home-button" href="../docs/deployments/README.md">查看部署文档 →</a><span>部署经验分享 · 新环境需重新验证</span></div>
-  <p class="home-scope">不构成兼容性、稳定性、性能或生产可用性保证。性能数据、凭据、机器身份和私有资料不公开。</p>
+  <div class="home-content" id="deployments">
+    <section aria-labelledby="text-generation">
+      <div class="section-title"><h2 id="text-generation">文本生成</h2><a href="../docs/deployments/README.md">浏览部署方案 <span aria-hidden="true">↗</span></a></div>
+      <p class="model-name">DeepSeek-V4.1-Flash-1017</p>
+      <div class="engine-grid">
+        <article class="engine-card">
+          <h3>DeepInfer</h3>
+          <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md">单机 8 卡 P/D 混部<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md#单机与-pd-的公开-api-入口">双机 8P＋8D 分离<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md#ep16需要怎样的启动器">双机 16 卡 EP16 混部<span aria-hidden="true">↗</span></a>
+          <div class="related-links"><a href="../docs/deployments/a5/950dt/deepinfer.md">API 指南</a><a href="../docs/deployments/a5/950dt/deepinfer-pool.md">独立副本池</a></div>
+        </article>
+        <article class="engine-card">
+          <h3>vLLM Ascend</h3>
+          <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm.md"><span>单机 8 卡部署<small>TP1 / DP8 / EP8</small></span><span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-five-card.md"><span>单机 5 卡部署<small>TP1 / DP5 / EP5</small></span><span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+      <p class="verification-note">DeepInfer 双机方案已完成有限的原生推理验证，双机在线 API 尚未验收。</p>
+    </section>
+    <section aria-labelledby="video-generation">
+      <div class="section-title"><h2 id="video-generation">音视频生成</h2></div>
+      <article class="video-card">
+        <div class="video-mark" aria-hidden="true">▶</div>
+        <div><h3>MiniMax-H3 Ref2VA</h3><p>用参考图片生成带音频的视频。</p></div>
+        <a href="../docs/guides/minimax-h3.md">查看部署与验收指南 <span aria-hidden="true">↗</span></a>
+      </article>
+    </section>
+  </div>
 </main>
-<footer class="home-footer"><span>LLMDeploy · 原创内容 <a href="../LICENSE">AGPL-3.0-only</a></span><a href="../THIRD_PARTY_NOTICES.md">第三方声明</a></footer>

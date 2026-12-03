@@ -4,7 +4,7 @@
 
 ## 构建与发布
 
-`site/config.json` 明确列出页面。`scripts/build_site.py` 只读取该清单中的公开 Markdown、仅用于 `index.html` 的固定 `site/home.html` 模板、固定 CSS，以及显式声明的 Google 验证文件。首页沿用文档的浅色样式，只保留项目介绍和核心部署入口，不使用文档侧栏；部署文档保留原有阅读布局。不引入脚本或第三方资源，不复制整个仓库，不读取 `local/`、私有机器配置、原始日志或用户会话。站内文档链接转换为网站 URL，配方与源码链接指回 GitHub。
+[英文站点](https://ai-v5.github.io/LLMDeploy/en/) 使用 `/en/` 路径。`site/config.json` 按页登记中文源文档，以及英文源文档、标题和摘要。构建器读取清单中的公开 Markdown、两份固定首页模板、共享样式和统计设置脚本，以及清单声明的 Google 验证文件。站内文档链接转换为网站 URL，配方与源码链接指回 GitHub。每页有独立 canonical，并标记对应语言链接。sitemap 覆盖中英文页面。发布内容仅来自清单和固定资源。
 
 本地预览采用独立环境，输出目录必须不存在：
 
@@ -20,7 +20,7 @@ Windows 使用 `.venv/Scripts/python.exe`。本地 HTTP 预览保留正式 canon
 
 GitHub Settings → Pages → Build and deployment 选择 **GitHub Actions**。`pages.yml` 对 PR 运行单测和静态构建；只有 `main` 的 push 或手动运行才能上传构建目录并部署。发布权限仅授予部署 job。不上传仓库根目录。网站包含语言标记、独立 title/description、canonical、源码链接和 `sitemap.xml`。
 
-新增 A2、A3 时先填写[部署模板](deployments/TEMPLATE.md)，按实际型号/引擎登记 `recipes/catalog.json`，再把文档加入站点清单；未验收项保持待验证标识。
+新增 A2、A3 时先填写[部署模板](deployments/TEMPLATE.md)，按实际型号/引擎登记 `recipes/catalog.json`，再把中英文文档加入站点清单；未验收项保持待验证标识。
 
 ## Google Search Console
 
