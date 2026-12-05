@@ -39,6 +39,8 @@ python3 -m deploy_gateway --listen 127.0.0.1 --port 19010 \
 
 模板使用正值 flush interval；SSE 按类型即时刷新。不要改成 `flush_interval -1`：[Caddy 文档](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#streaming)说明负值模式在客户端提前断开时不取消后端请求。上线仍需验证完整链路的取消行为。
 
+给已有入口加后端前，核对 Caddy 当前加载的配置和启动配置，确认模型别名与默认回退路由在哪一层生效。新后端加入对应服务池，保持现有规则的匹配顺序。更新启动配置后，通过客户端实际使用的入口分别验证已有别名和新模型能生成文本，并在重载后复查。
+
 不能为两个入口分别启动网关，否则配额和会话会分散。客户端发送有效 Bearer key；网关检查 SHA-256 记录，不向原生模型转发认证材料。健康后端按在途与绑定分配请求；会话优先留在同一机器。DeepInfer 自己选择 DP rank 和 prefix cache，网关不注入 vLLM 的专用 rank 头。
 
 每后端上限 32、全池等待上限 32、等待 5 秒仅是 HTTP 准入策略，不保证 96 个请求同时在设备上执行，更不能作为吞吐结果。满载/队列或等待超限返回 429；无健康且准入的后端返回 503。开始返回 SSE 后不能无损搬迁正在生成的 KV。
