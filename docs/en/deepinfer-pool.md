@@ -24,6 +24,8 @@ Run one router for the entire shared pool. [The systemd gateway template](../../
 
 Copy and validate the [Caddy example](../../services/deepinfer/Caddyfile.example). Both aliases route to the same loopback router. Configure external TLS and network access explicitly. Preserve Authorization, SSE flushing, and client cancellation. Caddy's [reverse proxy streaming behavior](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#streaming) makes a positive flush interval appropriate for keeping cancellation propagation.
 
+Before adding a backend to an existing entry point, compare Caddy's active and startup configurations to locate model aliases and fallback routes. Add the backend to the intended pool and preserve the current route matching order. Update the startup configuration, then verify text generation for both an existing alias and the new model through the actual client entry point. Repeat the checks after a reload.
+
 The active and waiting limits admit HTTP requests. DeepInfer independently schedules native ranks and prefix caches. Overload or queue timeout returns 429, and the absence of a healthy admitted replica returns 503.
 
 ## Verification and rollouts
