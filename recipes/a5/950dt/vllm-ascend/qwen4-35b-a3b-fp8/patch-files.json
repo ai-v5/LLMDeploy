@@ -1,0 +1,50 @@
+{
+  "patch_sha256": "7fc4f22f757287f6a80176a2ffbddf79b3d73cdba203abbfbf8266ec4c128b26",
+  "files": [
+    {
+      "path": "vllm/models/qwen4_exp/common/ngram_embedding.py",
+      "before_sha256": "0b06fffed140b15c60ee7faf3078dc839270e807942e753a14af917978f017b8",
+      "after_sha256": "4eaf433e7061d51ec43cca5a11410063a8acb5c2934e3a4ece220d4930f65298"
+    },
+    {
+      "path": "vllm_ascend/models/__init__.py",
+      "before_sha256": "4e8604db479f491e2d9520db23e6db7f68b6b013e18933e3fd791589e02c3a0b",
+      "after_sha256": "584b51b9bd67340fa30d5181cc1e751195fe6c4e46edcf3bbdc5e58708613ebf"
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/cpu_length_sync.py",
+      "before_sha256": "4acb10ba1ad7d0bb00ed0049184ccb672a7faaeadf05569cba7aa0286fc05093",
+      "after_sha256": "17a78c346a56cf05f4a99197daefd827e215ca8141a6be6f3206d5f2240f1a44"
+    },
+    {
+      "path": "vllm_ascend/patch/platform/__init__.py",
+      "before_sha256": "f3dc6a62793c6e807a7297cb3345bfea400c5c998306b40d40fb4b0c3569fb55",
+      "after_sha256": "9ce39bd9c792e2f5260cd6e9f7ed12ddb19fddeff06c090ad2bea552f06c2f8f"
+    },
+    {
+      "path": "vllm_ascend/patch/platform/_qwen4_frontend.py",
+      "before_sha256": null,
+      "after_sha256": "b7f8b94a04599466f4d92261eca6589a9a2cef204ed794e7cec9038b4f9a43f4"
+    },
+    {
+      "path": "vllm_ascend/patch/platform/patch_engram_config.py",
+      "before_sha256": "7b84f9df3b238d2ba1228be4a66c6daa518eafa13fde98531af12f212743512a",
+      "after_sha256": "2fabb020ec281f982020cea66f286d257679d1844010a903bae4de44824f7495"
+    },
+    {
+      "path": "vllm_ascend/patch/platform/patch_qwen4_frontend.py",
+      "before_sha256": null,
+      "after_sha256": "41fd7a1f7ab78f784aacedb1ca53ad13488dc2a1d10075c0b2e36dcd6a36aeca"
+    },
+    {
+      "path": "vllm_ascend/patch/platform/patch_qwen4_moe_config.py",
+      "before_sha256": null,
+      "after_sha256": "3e3779733d48c29b1b4aa860feee89469dca8cba1baf930700168f71e3f6c9f6"
+    },
+    {
+      "path": "vllm_ascend/platform.py",
+      "before_sha256": "66faea3fb85385c4f696330681798cbb7417ad082a202a5600e7aea25c4ae8b3",
+      "after_sha256": "78463a2707b81760d823ec09be04c3de800629a8656e6f2f14e557f9e57364b0"
+    }
+  ]
+}
