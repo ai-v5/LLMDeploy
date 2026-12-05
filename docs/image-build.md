@@ -17,6 +17,21 @@ docker image inspect local/dsv41flash1017:ops071-cann920-r1 --format '{{.Id}}'
 
 导入后必须核对 image ID。最终镜像包含 DSL 框架和三组原生算子；两处 vLLM 补丁保存在本仓，启动时应用在容器可写层。宿主机 CANN 仍需只读挂载，不能仅搬镜像。
 
+## DeepSeek 1017 的固定版本补丁
+
+以下两个补丁适用于 [DeepSeek 1017 配方](../recipes/deepseek-v4.1-flash-1017/recipe.json)锁定的 vLLM 和 vLLM Ascend 源码。[补丁清单](../patches/manifest.json)记录补丁文件及源文件修改前后的 SHA-256。
+
+| 补丁 | 作用范围 |
+| --- | --- |
+| `model-runner-eager-fallback.patch` | 调度结果为 `CUDAGraphMode.NONE` 且模型声明 `requires_uncompiled_fallback` 时跳过编译分支。 |
+| `decoder-prefill-no-trimming.patch` | 禁用该版本的可选 decoder prefill trimming。Prefix Cache 和 SWA 仍由原生配置控制。 |
+
+[补丁脚本](../scripts/apply_patches.py)只修改容器可写层中的源码。它在写入前核对哈希，对待应用的补丁运行 `git apply --check`，跳过已符合补丁后哈希的文件，并在应用后复核结果。
+
+升级镜像或上游提交时，由配方维护者确认上游修复，并在目标版本复验 eager 路径、冷请求检索、缓存、图片和工具调用。通过后再移除对应补丁并更新配方。
+
+本仓原创修改采用 AGPL-3.0-only。补丁保留的上游代码片段适用 Apache-2.0，应用后保留原文件的许可证与版权声明。[第三方许可与归属](../THIRD_PARTY_NOTICES.md)
+
 ## 从固定基础镜像重新编译 DSL 算子
 
 基础镜像引用与平台 manifest 均在 `recipe.json`。不能将 manifest digest、image config ID 与导出 tar 的 SHA256 混为一谈。
