@@ -15,6 +15,21 @@ docker image inspect local/dsv41flash1017:ops071-cann920-r1 --format '{{.Id}}'
 
 Verify the imported image ID. The image contains DSL tooling and native operators. Mount the host CANN installation read-only and apply the repository's vLLM patches at launch.
 
+## Pinned patches for DeepSeek 1017
+
+These two patches apply to the vLLM and vLLM Ascend source versions pinned by the [DeepSeek 1017 recipe](../../recipes/deepseek-v4.1-flash-1017/recipe.json). The [patch manifest](../../patches/manifest.json) records SHA-256 hashes for the patches and for each source file before and after patching.
+
+| Patch | Scope |
+| --- | --- |
+| `model-runner-eager-fallback.patch` | Skips the compiled path when the scheduler selects `CUDAGraphMode.NONE` and the model declares `requires_uncompiled_fallback`. |
+| `decoder-prefill-no-trimming.patch` | Disables optional decoder prefill trimming in this version. Native configuration governs prefix caching and SWA. |
+
+The [patch script](../../scripts/apply_patches.py) edits source files in the writable container layer. It verifies hashes and runs `git apply --check` before writing, skips files that already match the patched hash, and verifies the result after applying each patch.
+
+When upgrading the image or upstream commit, the recipe maintainer checks for an upstream fix and verifies the eager path, cold-request retrieval, caching, image inputs, and tool calls on the target version. Retire the corresponding patch and update the recipe once those checks pass.
+
+Original changes use AGPL-3.0-only. Upstream code retained in the patches uses Apache-2.0. Applying the patches preserves the upstream files' license and copyright notices. [Third-party notices](../../THIRD_PARTY_NOTICES.md)
+
 ## Rebuild the operators
 
 The [recipe](../../recipes/deepseek-v4.1-flash-1017/recipe.json) pins the base platform manifest and image ID. A tar checksum identifies a separate artifact.

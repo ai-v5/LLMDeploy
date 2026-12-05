@@ -13,7 +13,7 @@ from unittest.mock import Mock, patch
 
 from deploy_usage.report import report, TZ, _covered
 from deploy_usage.store import Store
-from deploy_notify import tracker, usage, worker, incoming
+from deploy_notify import tracker, usage
 
 
 class UsageTests(unittest.TestCase):
