@@ -8,14 +8,13 @@
 | --- | --- | --- |
 | A5 / 950DT | vLLM Ascend | [单机 8 卡](a5/950dt/vllm.md)、[单机 5 卡](a5/950dt/vllm-five-card.md) |
 | A5 / 950DT | vLLM Ascend · Qwen4-35B-A3B 官方 FP8 | [单卡 1M 文本部署](a5/950dt/vllm-qwen4-fp8.md) |
-| A5 / 950DT | vLLM Ascend · Hy4-flash BF16 | [单机八卡历史部署](a5/950dt/vllm-hy4-flash.md) |
 | A5 / 950DT | DeepInfer · 单机 8 卡 P/D 混部 | [原生部署](a5/950dt/deepinfer-topologies.md)、[历史 API](a5/950dt/deepinfer.md)、[共享副本池](a5/950dt/deepinfer-pool.md) |
 | A5 / 950DT | DeepInfer · 双机 8P＋8D 分离 | [P/D 分离部署](a5/950dt/deepinfer-topologies.md#单机与-pd-的公开-api-入口)；有限原生推理，双机 API 待验收 |
 | A5 / 950DT | DeepInfer · 双机 16 卡 EP16 混部 | [EP16 混部部署](a5/950dt/deepinfer-topologies.md#ep16需要怎样的启动器)；分布式在线 API 启动器待交付 |
 | A2 | 尚未验证 | 按 [模板](TEMPLATE.md) 新增实际型号，无占位启动命令 |
 | A3 | 尚未验证 | 按 [模板](TEMPLATE.md) 新增实际型号，无占位启动命令 |
 
-部署指南说明适用范围和验收结果，并在工件可用时提供固定配方。只分享使用经验，敏感信息不提供，未实测项保留未验证状态。免责声明见[根 README](../../README.md)。
+每篇包含适用范围、锁定、步骤、验证、服务/回退和公开范围。只分享使用经验，敏感信息不提供，未实测项保留未验证状态。免责声明见[根 README](../../README.md)。
 
 A2 / 910B 的 [DeepInfer W4A8 Python 源码补丁](a2/910b/deepinfer-w4a8-source.md)可单独审阅和校验；它尚不是完整部署配方。
 
