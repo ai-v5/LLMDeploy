@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "platform": {"generation": "A5", "hardware_model": "950DT", "card_count": 1},
+  "model": {
+    "repository": "Qwen/Qwen4-35B-A3B-FP8",
+    "revision": "4d35041fcd017a5608bd83bb65388757919d029c",
+    "manifest": "model-files.json",
+    "served_name": "qwen4-35b-a3b-fp8"
+  },
+  "image": {
+    "repository": "quay.io/ascend/vllm-ascend",
+    "reference_tag": "v0.34.0rc1-a5",
+    "platform": "linux/arm64",
+    "manifest_digest": "sha256:8daf572a9862165f7bc8b0978098bf8bbd0138b4dad57cf81fee872d0d8bdc11",
+    "config_id": "sha256:271d905bf78e47dcc75affbb742b5b504d163709620ed52981b53e3972839e6e"
+  },
+  "runtime": {
+    "vllm": "0.34.0+empty",
+    "vllm_ascend": "0.34.0rc1",
+    "cann": "9.3.0.P257",
+    "torch_npu": "2.10.0.post7",
+    "triton_ascend": "3.6.0.post2",
+    "observed_host_driver": "25.6.rc2"
+  },
+  "patch_manifest": "patch-files.json",
+  "vllm_args": [
+    "--trust-remote-code",
+    "--tokenizer-mode", "qwen4",
+    "--reasoning-parser", "qwen4",
+    "--tensor-parallel-size", "1",
+    "--data-parallel-size", "1",
+    "--dtype", "bfloat16",
+    "--max-model-len", "1048576",
+    "--max-num-seqs", "1",
+    "--max-num-batched-tokens", "4096",
+    "--gpu-memory-utilization", "0.93",
+    "--engram-config", "{\"cpu_offload\":false}",
+    "--additional-config", "{\"fp8_mode\":\"native\",\"enable_fused_mc2\":0,\"enable_cpu_binding\":true,\"multistream_overlap_shared_expert\":true,\"ascend_compilation_config\":{\"enable_npugraph_ex\":true,\"enable_static_kernel\":true,\"enable_super_kernel\":true}}",
+    "--compilation-config", "{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}",
+    "--async-scheduling",
+    "--cudagraph-metrics",
+    "--speculative-config", "{\"method\":\"mtp\",\"num_speculative_tokens\":3}",
+    "--language-model-only"
+  ]
+}

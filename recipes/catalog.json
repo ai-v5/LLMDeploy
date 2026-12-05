@@ -16,6 +16,12 @@
           "path_note": "Existing canonical path retained for current tools and pending P/D work."
         },
         {
+          "engine": "vllm-ascend",
+          "recipe": "recipes/a5/950dt/vllm-ascend/qwen4-35b-a3b-fp8/recipe.json",
+          "guide": "docs/deployments/a5/950dt/vllm-qwen4-fp8.md",
+          "path_note": "Qwen4-35B-A3B official FP8, single-card text serving with a 1,048,576-token window."
+        },
+        {
           "engine": "deepinfer",
           "recipe": "recipes/a5/950dt/deepinfer/deepseek-v4.1-flash-1017/recipe.json",
           "guide": "docs/deployments/a5/950dt/deepinfer.md",
