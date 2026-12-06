@@ -17,6 +17,7 @@
 | [recipes/deepseek-v4.1-flash-1017/](recipes/deepseek-v4.1-flash-1017/) | 既有 vLLM 权威配方与共用模型清单；保留路径以兼容现有工具 |
 | [hosts/](hosts/) / [images/](images/) | 不含认证的机器配置示例、镜像构建输入 |
 | [docs/deployments/](docs/deployments/README.md) | 各硬件与引擎指南、新增方案模板 |
+| [training/](training/qwen4-35b-a3b-text-lora/README.md) | Qwen4 文本 LoRA、FP8 导出和配对评测 |
 | `deploy_deepinfer/` / `scripts/` | 命令生成、工件校验及显式运行入口 |
 | [tools/bench/](tools/bench/) | 可复现的推理性能基准：合成用例、TTFT/TPOT 测量工具与记录格式 |
 | `deploy_gateway/` / `deploy_notify/` / `deploy_recovery/` | 共用的网关、通知与恢复模块 |
