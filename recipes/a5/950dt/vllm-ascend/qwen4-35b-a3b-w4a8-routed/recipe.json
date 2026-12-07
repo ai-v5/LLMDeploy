@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "platform": {"generation": "A5", "hardware_model": "950DT", "card_count": 1},
+  "model": {
+    "base_repository": "Qwen/Qwen4-35B-A3B-FP8",
+    "base_revision": "4d35041fcd017a5608bd83bb65388757919d029c",
+    "index_sha256": "5caf2fb0c0e414033e13bdba63e38b7ded704c619e087e471aa2ba121d41a4e5",
+    "served_name": "qwen4-35b-a3b-w4a8-routed"
+  },
+  "image": {
+    "reference_tag": "v0.34.0rc1-a5",
+    "platform": "linux/arm64",
+    "manifest_digest": "sha256:8daf572a9862165f7bc8b0978098bf8bbd0138b4dad57cf81fee872d0d8bdc11",
+    "config_id": "sha256:271d905bf78e47dcc75affbb742b5b504d163709620ed52981b53e3972839e6e"
+  },
+  "patch_manifest": "patch-files.json",
+  "vllm_args": [
+    "--trust-remote-code",
+    "--tokenizer-mode", "qwen4",
+    "--reasoning-parser", "qwen4",
+    "--tensor-parallel-size", "1",
+    "--data-parallel-size", "1",
+    "--dtype", "bfloat16",
+    "--max-model-len", "147456",
+    "--max-num-seqs", "1",
+    "--max-num-batched-tokens", "4096",
+    "--gpu-memory-utilization", "0.91",
+    "--mamba-ssm-cache-dtype", "bfloat16",
+    "--engram-config", "{\"cpu_offload\":false}",
+    "--additional-config", "{\"fp8_mode\":\"native\",\"enable_fused_mc2\":0,\"enable_cpu_binding\":true,\"multistream_overlap_shared_expert\":true,\"ascend_compilation_config\":{\"enable_npugraph_ex\":true}}",
+    "--compilation-config", "{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}",
+    "--enable-prefix-caching",
+    "--language-model-only"
+  ]
+}

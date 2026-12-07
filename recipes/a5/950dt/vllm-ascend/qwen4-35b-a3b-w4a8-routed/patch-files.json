@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "patch_sha256": "e1a288dc4a27c28477518f63c56e2ad5d57e2ab9e5efcbdcb6b5dcfb6c7872b7",
+  "files": [
+    {
+      "path": "vllm_ascend/quantization/configs/fp8_config.py",
+      "before_sha256": "5a073ecbd4a5a6d18d72bc56a2ebf9580ccf19bee23404311b6b06a4934dfbb9",
+      "after_sha256": "a5a7897c4e32f6703643e63d1a71febcc5439987f3733060ba64e802c50c0f93"
+    }
+  ]
+}
