@@ -130,7 +130,8 @@ class SiteTests(unittest.TestCase):
             for prefix in ('', 'en/'):
                 guide_url = public_url(prefix + 'minimax-h3.html')
                 self.assertIn(guide_url, documents[prefix + 'index.html'].links)
-                self.assertNotIn(guide_url, documents[prefix + 'deployments.html'].anchor_links)
+                for retired in ('deployments.html', 'new-platform.html', 'publishing.html'):
+                    self.assertNotIn(prefix + retired, documents)
                 for linked in ('migration.html', 'a5/950dt/deepinfer-topologies.html',
                                'a5/950dt/vllm-qwen4-w4a8-routed.html'):
                     self.assertIn(public_url(prefix + linked), documents[prefix + 'index.html'].anchor_links)
