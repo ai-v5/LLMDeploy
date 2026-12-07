@@ -4,7 +4,7 @@ The [Chinese homepage](https://ai-v5.github.io/LLMDeploy/) and [English homepage
 
 ## Build and publish
 
-The build reads the listed Markdown, the two fixed homepage templates, and the shared stylesheet and analytics assets. It publishes explicitly allowlisted Google verification files. Document links resolve to the website, and code and recipes resolve to GitHub. Each language has its own canonical URL and links to its counterpart via `hreflang`. The sitemap includes both languages.
+The build reads the listed Markdown, the two homepage templates, and the shared stylesheets and analytics assets. It publishes explicitly allowlisted Google verification files. The homepage contains the deployment and operations links. Document pages keep the home and language links and direct links to required assets. References to other site guides appear as plain text. Each language has its own canonical URL and links to its counterpart via `hreflang`. The sitemap includes both languages.
 
 ```sh
 python -m venv .venv

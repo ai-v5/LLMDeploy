@@ -14,8 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HOME_SOURCES = {'index.html': 'site/home.html', 'en/index.html': 'site/home.en.html'}
 LABELS = {
     'zh-CN': {
-        'catalog': '部署文档', 'index': '文档目录', 'skip': '跳到正文',
-        'locale': '语言', 'source': '查看 Markdown 源文件',
+        'skip': '跳到正文', 'locale': '语言',
         'license': '原创内容采用 AGPL-3.0-only，上游保留原许可。',
         'settings': '统计设置', 'privacy': 'Google 隐私权政策',
         'consent': '经您允许，本站使用 Google Analytics 统计页面访问和互动，可能使用 Cookie 并处理页面地址、设备信息与近似地区。拒绝后不加载统计代码。',
@@ -24,8 +23,7 @@ LABELS = {
         'accept': '允许统计', 'reject': '拒绝统计',
     },
     'en': {
-        'catalog': 'Deployment guides', 'index': 'Documentation', 'skip': 'Skip to content',
-        'locale': 'Language', 'source': 'View Markdown source',
+        'skip': 'Skip to content', 'locale': 'Language',
         'license': 'Original content is AGPL-3.0-only. Upstream licenses still apply.',
         'settings': 'Analytics settings', 'privacy': 'Google Privacy Policy',
         'consent': 'With your permission, Google Analytics measures page visits and interactions. It may use cookies and process page URLs, device information, and approximate location. Declining keeps analytics disabled.',
@@ -85,10 +83,14 @@ class Links(HTMLParser):
     def __init__(self, source, config, mapping, root):
         super().__init__(convert_charrefs=False)
         self.source, self.config, self.mapping, self.root = source, config, mapping, root
+        self.standalone = source not in HOME_SOURCES.values()
         self.result = []
 
-    def rewrite(self, value):
+    def rewrite(self, value, is_link):
         url = urlsplit(value)
+        if self.standalone and is_link and value.startswith(self.config['url']):
+            current = canonical_url(self.config, self.mapping[self.source])
+            return value if url._replace(query='', fragment='').geturl() == current else None
         if url.scheme or url.netloc or not url.path:
             return value
         path = posixpath.normpath(posixpath.join(posixpath.dirname(self.source), unquote(url.path)))
@@ -98,6 +100,8 @@ class Links(HTMLParser):
         if not target.exists():
             raise ValueError('BROKEN_DOCUMENT_LINK:' + self.source + ':' + path)
         if path in self.mapping:
+            if self.standalone and is_link and path != self.source:
+                return None
             result = canonical_url(self.config, self.mapping[path])
         else:
             kind = 'tree' if target.is_dir() else 'blob'
@@ -105,7 +109,14 @@ class Links(HTMLParser):
         return result + ('?' + url.query if url.query else '') + ('#' + url.fragment if url.fragment else '')
 
     def handle_starttag(self, tag, attrs):
-        self.result.append('<' + tag + ''.join(' ' + key + ('="' + html.escape(self.rewrite(value) if key in ('href', 'src') else value, quote=True) + '"' if value is not None else '') for key, value in attrs) + '>')
+        attributes = []
+        for key, value in attrs:
+            if key in ('href', 'src') and value is not None:
+                value = self.rewrite(value, is_link=key == 'href')
+                if value is None:
+                    continue
+            attributes.append(f' {key}' if value is None else f' {key}="{html.escape(value, quote=True)}"')
+        self.result.append(f'<{tag}{"".join(attributes)}>')
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -139,13 +150,12 @@ def verification_files(config, root):
     return files
 
 
-def render_page(page, config, entries, content, verification):
+def render_page(page, config, content, verification):
     lang = page['lang']
     labels = LABELS[lang]
     repository = config['repository']
     prefix = 'en/' if lang == 'en' else ''
     home = canonical_url(config, prefix + 'index.html')
-    catalog = canonical_url(config, prefix + 'deployments.html')
     canonical = canonical_url(config, page['output'])
     alternate = canonical_url(config, page['alternate'])
     zh_url, en_url = (alternate, canonical) if lang == 'en' else (canonical, alternate)
@@ -155,29 +165,15 @@ def render_page(page, config, entries, content, verification):
         active = ' aria-current="page"' if lang == code else ''
         return f'<a href="{url}" lang="{code}" hreflang="{code}"{active}>{name}</a>'
 
-    def navigation_link(item):
-        active = ' aria-current="page"' if page['output'] == item['output'] else ''
-        return f'<a href="{canonical_url(config, item["output"])}"{active}>{html.escape(item["title"])}</a>'
-
+    github = f'<a class="github-link" href="{repository}">GitHub <span aria-hidden="true">↗</span></a>' if landing else ''
     header = f'''<header class="site-header"><div class="header-inner">
 <a class="brand" href="{home}"><span class="brand-mark" aria-hidden="true"></span>LLMDeploy</a>
-<div class="header-controls"><a class="catalog-link" href="{catalog}">{labels['catalog']}</a>
-<a class="github-link" href="{repository}">GitHub <span aria-hidden="true">↗</span></a>
+<div class="header-controls">{github}
 <nav class="language-switch" aria-label="{labels['locale']}">
 {language_link('zh-CN', '中文', zh_url)}{language_link('en', 'English', en_url)}
 </nav></div></div></header>'''
     if not landing:
-        source_url = f"{repository}/blob/{config['branch']}/{quote(page['source'])}"
-        article = f'<main class="guide" id="content">{content}<div class="document-source"><a href="{source_url}">{labels["source"]} ↗</a></div></main>'
-        if page.get('layout') == 'article':
-            content = f'<div class="standalone">{article}</div>'
-        else:
-            nav = ''.join(navigation_link(item) for item in entries
-                          if item['lang'] == lang and item['output'] not in HOME_SOURCES)
-            content = f'''<div class="layout">
-<aside class="desktop-nav"><nav aria-label="{labels['index']}"><p>{labels['index']}</p>{nav}</nav></aside>
-<details class="mobile-nav"><summary>{labels['index']}</summary><nav aria-label="{labels['index']}">{nav}</nav></details>
-{article}</div>'''
+        content = f'<div class="standalone"><main class="guide" id="content">{content}</main></div>'
 
     assets = posixpath.relpath('assets', posixpath.dirname(page['output']) or '.')
     home_style = f'<link rel="stylesheet" href="{assets}/home.css">' if landing else ''
@@ -186,6 +182,7 @@ def render_page(page, config, entries, content, verification):
     og_locale = 'en_US' if lang == 'en' else 'zh_CN'
     privacy_separator = '. ' if lang == 'en' else '。'
     notices = canonical_url(config, prefix + 'third-party.html')
+    license_notice = f'<a href="{notices}">{labels["license"]}</a>' if landing else ''
     return f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{description}">
@@ -198,7 +195,7 @@ def render_page(page, config, entries, content, verification):
 <body class="{'landing' if landing else 'document'}"><a class="skip" href="#content">{labels['skip']}</a>
 {header}{content}
 <footer class="site-footer"><div><a class="footer-brand" href="{home}">LLMDeploy</a>
-<a href="{notices}">{labels['license']}</a><a href="{repository}">GitHub</a><button type="button" id="analytics-settings">{labels['settings']}</button></div></footer>
+{license_notice}<button type="button" id="analytics-settings">{labels['settings']}</button></div></footer>
 <div id="analytics-consent" role="region" aria-label="{labels['settings']}" hidden><div class="consent-inner"><p>{labels['consent']} <a href="https://policies.google.com/privacy">{labels['privacy']}</a>{privacy_separator}{labels['change']}</p><p id="analytics-storage-warning" hidden>{labels['storage']}</p><div class="consent-actions"><button type="button" id="analytics-accept">{labels['accept']}</button><button type="button" id="analytics-reject">{labels['reject']}</button></div></div></div>
 </body></html>
 '''
@@ -230,7 +227,7 @@ def build(output, root=ROOT):
         links = Links(page['source'], config, mapping, root)
         links.feed(body)
         links.close()
-        document = render_page(page, config, entries, ''.join(links.result), verification)
+        document = render_page(page, config, ''.join(links.result), verification)
         path = output / page['output']
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(document, encoding='utf-8', newline='\n')

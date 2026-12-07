@@ -2,11 +2,11 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1>Deploy LLMs<br>on Ascend</h1>
-        <p>Find deployment recipes by model and inference engine, with pinned versions and verification results.</p>
+        <h1>Deploy models<br>on Ascend</h1>
+        <p>Find build, launch, and verification guides by model, plus host migration and operations.</p>
         <div class="hero-actions">
           <a class="primary-action" href="#deployments">Browse deployments <span aria-hidden="true">↓</span></a>
-          <a class="secondary-action" href="../docs/en/deepinfer-topologies.md#1202-single-node-deployment">View December 2 deployment record <span aria-hidden="true">↗</span></a>
+          <a class="secondary-action" href="../docs/en/migration.md">Host migration checks <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <figure class="topology" aria-label="Single-node eight-card deployment">
@@ -17,18 +17,21 @@
   </section>
   <div class="home-content" id="deployments">
     <section aria-labelledby="text-generation">
-      <div class="section-title"><h2 id="text-generation">Text generation</h2><a href="../docs/en/deployments.md">Browse deployments <span aria-hidden="true">↗</span></a></div>
-      <p class="model-name">DeepSeek-V4.1-Flash-1017</p>
+      <div class="section-title"><h2 id="text-generation">Text generation</h2></div>
       <div class="engine-grid">
         <article class="engine-card">
-          <h3>DeepInfer</h3>
-          <a class="scheme-link" href="../docs/en/deepinfer-topologies.md">Single-node 8-card P/D<span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/en/deepinfer-topologies.md#single-node-and-pd-api">Two-node 8P + 8D split<span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/en/deepinfer-topologies.md#ep16-launch">Two-node 16-card EP16<span aria-hidden="true">↗</span></a>
-          <div class="related-links"><a href="../docs/en/deepinfer.md">API guide</a><a href="../docs/en/deepinfer-pool.md">Replica pool</a></div>
+          <h3>Qwen4-35B-A3B</h3>
+          <a class="scheme-link" href="../docs/en/vllm-qwen4-w4a8-routed.md"><span>Routed W4A8<small>vLLM Ascend · Single-card text generation</small></span><span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/vllm-qwen4-fp8.md"><span>Official FP8<small>vLLM Ascend · Single-card 1M context</small></span><span aria-hidden="true">↗</span></a>
         </article>
         <article class="engine-card">
-          <h3>vLLM Ascend</h3>
+          <h3>DeepSeek-V4.1-Flash-1017 · DeepInfer</h3>
+          <a class="scheme-link" href="../docs/en/deepinfer-topologies.md"><span>Single- and two-node deployments<small>8 cards, 8P + 8D split, and 16-card EP16</small></span><span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/deepinfer.md">API guide<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/deepinfer-pool.md">Replica pool<span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="engine-card">
+          <h3>DeepSeek-V4.1-Flash-1017 · vLLM Ascend</h3>
           <a class="scheme-link" href="../docs/en/vllm.md"><span>Single-node 8-card deployment<small>TP1 / DP8 / EP8</small></span><span aria-hidden="true">↗</span></a>
           <a class="scheme-link" href="../docs/en/vllm-five-card.md"><span>Single-node 5-card deployment<small>TP1 / DP5 / EP5</small></span><span aria-hidden="true">↗</span></a>
         </article>
@@ -42,6 +45,24 @@
         <div><h3>MiniMax-H3 Ref2VA</h3><p>Generate video with audio from reference images.</p></div>
         <a href="../docs/en/minimax-h3.md">View deployment and verification guide <span aria-hidden="true">↗</span></a>
       </article>
+    </section>
+    <section aria-labelledby="operations">
+      <div class="section-title"><h2 id="operations">Operations and migration</h2></div>
+      <div class="engine-grid">
+        <article class="engine-card">
+          <h3>Deployment preparation</h3>
+          <a class="scheme-link" href="../docs/en/migration.md">Host migration and clients<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/image-build.md">vLLM images and operator builds<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/deployment-record.md">Deployment provenance<span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="engine-card">
+          <h3>Running services</h3>
+          <a class="scheme-link" href="../docs/en/gateway.md">Authenticated multi-backend gateway<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/recovery.md">Idle recovery and resource handover<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/notifications.md">Deployment notifications<span aria-hidden="true">↗</span></a>
+          <a class="scheme-link" href="../docs/en/usage.md">Local token accounting<span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
     </section>
   </div>
 </main>

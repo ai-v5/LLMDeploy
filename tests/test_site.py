@@ -14,6 +14,7 @@ class Document(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.links, self.ids, self.meta, self.scripts = [], set(), {}, []
+        self.anchor_links = []
         self.lang, self.canonical, self.alternates, self.language_links = None, None, {}, {}
         self.feed(text)
 
@@ -31,6 +32,8 @@ class Document(HTMLParser):
             self.ids.add(attrs['id'])
         if 'href' in attrs:
             self.links.append(attrs['href'])
+            if tag == 'a':
+                self.anchor_links.append(attrs['href'])
         if tag == 'script' and 'src' in attrs:
             self.scripts.append(attrs['src'])
         if tag == 'meta' and 'name' in attrs:
@@ -92,15 +95,14 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn(unwanted, text)
             for topology in ['单机 8 卡', '单机 5 卡', 'TP1 / DP5 / EP5', '8P＋8D 分离', '16 卡 EP16 混部']:
                 self.assertIn(topology, text)
-            for model_or_engine in ['DeepSeek-V4.1-Flash-1017', 'DeepInfer', 'vLLM Ascend', 'MiniMax-H3']:
+            for model_or_engine in ['Qwen4-35B-A3B', 'DeepSeek-V4.1-Flash-1017', 'DeepInfer', 'vLLM Ascend', 'MiniMax-H3']:
                 self.assertIn(model_or_engine, text)
             self.assertIn('双机在线 API 尚未验收', text)
             self.assertIn('五卡专家映射补丁', (output / 'a5/950dt/vllm-five-card.html').read_text(encoding='utf-8'))
             self.assertIn('https://ai-v5.github.io/LLMDeploy/a5/950dt/vllm-five-card.html', Document(text).links)
             english = (output / 'en/index.html').read_text(encoding='utf-8')
-            self.assertIn('View December 2 deployment record', english)
+            self.assertIn('Routed W4A8', english)
             self.assertIn('Online API verification is pending', english)
-            self.assertIn('aria-label="文档目录"', (output / 'a5/950dt/deepinfer.html').read_text(encoding='utf-8'))
 
     @unittest.skipUnless(importlib.util.find_spec('markdown'), 'Install site/requirements.txt for Pages verification')
     def test_site_contains_only_allowlisted_pages_with_valid_metadata_links_and_sitemap(self):
@@ -128,15 +130,25 @@ class SiteTests(unittest.TestCase):
             for prefix in ('', 'en/'):
                 guide_url = public_url(prefix + 'minimax-h3.html')
                 self.assertIn(guide_url, documents[prefix + 'index.html'].links)
-                self.assertIn(guide_url, documents[prefix + 'deployments.html'].links)
-                anchors = ('1202-单机八卡部署记录', '单机与-pd-的公开-api-入口', 'ep16需要怎样的启动器') if not prefix else (
-                    '1202-single-node-deployment', 'single-node-and-pd-api', 'ep16-launch')
-                for anchor in anchors:
-                    self.assertIn(public_url(prefix + 'a5/950dt/deepinfer-topologies.html') + '#' + anchor,
-                                  documents[prefix + 'index.html'].links)
+                self.assertNotIn(guide_url, documents[prefix + 'deployments.html'].anchor_links)
+                for linked in ('migration.html', 'a5/950dt/deepinfer-topologies.html',
+                               'a5/950dt/vllm-qwen4-w4a8-routed.html'):
+                    self.assertIn(public_url(prefix + linked), documents[prefix + 'index.html'].anchor_links)
+                model_document = (output / (prefix + 'a5/950dt/vllm-qwen4-w4a8-routed.html')).read_text(encoding='utf-8')
+                self.assertIn('W4A8_MXFP routed expert selected', model_document)
+                self.assertIn('--runtime=ascend', model_document)
             expected = set(documents) | {'assets/style.css', 'assets/home.css', 'assets/analytics.js', 'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', []))
             self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}, expected)
             for name, document in documents.items():
+                if name not in ('index.html', 'en/index.html'):
+                    rendered = (output / name).read_text(encoding='utf-8')
+                    self.assertNotIn('desktop-nav', rendered)
+                    self.assertNotIn('mobile-nav', rendered)
+                    locale_home = public_url('en/index.html' if name.startswith('en/') else 'index.html')
+                    allowed = {locale_home, *document.alternates.values()}
+                    for link in document.anchor_links:
+                        if link.startswith(config['url']):
+                            self.assertIn(link.split('#', 1)[0].split('?', 1)[0], allowed, (name, link))
                 self.assertTrue({'analytics-consent', 'analytics-accept', 'analytics-reject', 'analytics-settings', 'analytics-storage-warning'} <= document.ids)
                 self.assertEqual(len(document.scripts), 1)
                 self.assertEqual((output / name).parent.joinpath(document.scripts[0]).resolve(), (output / 'assets/analytics.js').resolve())

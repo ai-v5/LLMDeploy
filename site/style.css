@@ -90,33 +90,12 @@ button { font: inherit; }
 .language-switch a { padding: .27rem .59rem; border-radius: .43rem; }
 .language-switch a:hover, .language-switch [aria-current] { background: #dcece4; }
 .language-switch a[aria-current] { color: #064b3a; }
-.layout, .standalone {
-  max-width: var(--width);
+.standalone {
+  max-width: 61rem;
   padding: 2.35rem var(--gutter) 4rem;
   margin-inline: auto;
 }
-.layout { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 3.5rem); }
-.standalone { max-width: 61rem; }
-.desktop-nav nav, .mobile-nav nav { display: grid; gap: .24rem; }
-.desktop-nav nav > p {
-  margin: .4rem .72rem .6rem;
-  color: var(--muted);
-  font-size: .78rem;
-  font-weight: 750;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.desktop-nav a, .mobile-nav a {
-  padding: .42rem .72rem;
-  border-radius: .45rem;
-  color: var(--muted);
-  font-size: .86rem;
-  line-height: 1.4;
-  text-decoration: none;
-}
-.desktop-nav a:hover, .mobile-nav a:hover { background: #e9f0ec; color: var(--ink); }
-.desktop-nav a[aria-current], .mobile-nav a[aria-current] { background: #dcece4; color: #064b3a; font-weight: 700; }
-.mobile-nav { display: none; }
+.guide a:not([href]) { color: inherit; text-decoration: none; }
 .guide {
   min-width: 0;
   padding: clamp(1.25rem, 4vw, 3.6rem);
@@ -162,12 +141,6 @@ button { font: inherit; }
 .guide th, .guide td { padding: .65rem .8rem; border: 1px solid var(--line); vertical-align: top; }
 .guide th { background: #eaf2ed; font-weight: 720; }
 .guide img, .guide video { max-width: 100%; height: auto; }
-.document-source {
-  border-top: 1px solid var(--line);
-  margin-top: 2.35rem;
-  padding-top: 1rem;
-  font-size: .87rem;
-}
 .site-footer { border-top: 1px solid var(--line); }
 .site-footer > div { color: var(--muted); min-height: 5.2rem; padding-block: 1rem; flex-wrap: wrap; }
 .site-footer a, .site-footer button { font-size: .84rem; color: var(--muted); }
@@ -203,23 +176,10 @@ button { font: inherit; }
 }
 .consent-actions button:hover { background: #eaf1ec; }
 @media (max-width: 850px) {
-  .layout, .standalone { padding-block: 1.25rem 2.25rem; }
-  .layout { display: block; }
-  .desktop-nav { display: none; }
-  .mobile-nav {
-    display: block;
-    padding: .55rem .9rem;
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-radius: .6rem;
-    margin-bottom: .95rem;
-  }
-  .mobile-nav summary { cursor: pointer; font-weight: 680; }
-  .mobile-nav nav { margin-top: .5rem; }
+  .standalone { padding-block: 1.25rem 2.25rem; }
 }
 @media (max-width: 540px) {
   .header-inner { min-height: 3.75rem; gap: .45rem; }
-  .header-controls .catalog-link { display: none; }
   .header-controls .github-link { font-size: .78rem; }
   .language-switch a { padding-inline: .36rem; font-size: .78rem; }
   .guide th, .guide td { padding: .45rem .38rem; }
