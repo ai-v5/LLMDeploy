@@ -174,16 +174,64 @@ button { font: inherit; }
 .guide th, .guide td { padding: .65rem .8rem; border: 1px solid var(--line); vertical-align: top; }
 .guide th { background: #eaf2ed; font-weight: 720; }
 .guide img, .guide video { max-width: 100%; height: auto; }
-.architecture-overview { margin: 0; }
+.architecture-gallery {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.architecture-gallery legend,
+.architecture-options input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+.architecture-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+  margin-bottom: .7rem;
+}
+.architecture-options label {
+  padding: .35rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 650;
+}
+.architecture-options input:checked + label {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.architecture-options input:focus-visible + label {
+  outline: 2px solid #007b60;
+  outline-offset: 3px;
+}
+.architecture-overview { margin: 0 auto 1rem; }
+.architecture-gallery:has(input:checked) .architecture-overview { display: none; }
+.architecture-gallery:has(#show-megamoe:checked) #figure-megamoe,
+.architecture-gallery:has(#show-fa:checked) #figure-fa,
+.architecture-gallery:has(#show-dsa:checked) #figure-dsa { display: block; }
 .architecture-overview img {
   display: block;
-  width: 100%;
+  width: auto;
   height: auto;
-  border-radius: .85rem;
+  max-inline-size: min(100%, 46rem);
+  max-block-size: min(61vh, 35rem);
+  margin-inline: auto;
+  border-radius: .7rem;
 }
 .architecture-overview figcaption {
   margin-top: .45rem;
-  text-align: end;
+  text-align: center;
   font-size: .85rem;
 }
 .site-footer { border-top: 1px solid var(--line); }

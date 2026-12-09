@@ -10,6 +10,12 @@ from xml.etree import ElementTree as ET
 from scripts.build_site import ROOT, Links, build, pages, slug, verification_files
 
 
+OPERATOR_GIFS = {
+    lang: tuple(f'ascend-950-{operator}{suffix}.gif' for operator in ('megamoe', 'fa', 'dsa'))
+    for lang, suffix in (('zh-CN', ''), ('en', '.en'))
+}
+
+
 class Document(HTMLParser):
     def __init__(self, text):
         super().__init__()
@@ -17,6 +23,7 @@ class Document(HTMLParser):
         self.anchor_links = []
         self.deployment_tabs = {}
         self.images = []
+        self.operator_views = {}
         self.section_parents = {}
         self.containers = []
         self.lang, self.canonical, self.alternates, self.language_links = None, None, {}, {}
@@ -49,6 +56,8 @@ class Document(HTMLParser):
             self.scripts.append(attrs['src'])
         if tag == 'img' and 'src' in attrs:
             self.images.append(attrs['src'])
+        if tag == 'input' and attrs.get('name') == 'operator-view':
+            self.operator_views[attrs['id']] = 'checked' in attrs
         if tag == 'meta' and 'name' in attrs:
             self.meta[attrs['name']] = attrs.get('content')
 
@@ -178,7 +187,7 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('W4A8_MXFP routed expert selected', model_document)
                 self.assertIn('--runtime=ascend', model_document)
             assets = {'style.css', 'home.css', 'home.js', 'analytics.js',
-                      'ascend-950-overview.gif', 'ascend-950-overview.en.gif'}
+                      *(gif for locale in OPERATOR_GIFS.values() for gif in locale)}
             expected = (set(documents) | {'assets/' + asset for asset in assets}
                         | {'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', [])))
             self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}, expected)
@@ -205,11 +214,13 @@ class SiteTests(unittest.TestCase):
                 if landing:
                     scripts.add('home.js')
                 if landing or architecture:
-                    image = 'ascend-950-overview.en.gif' if document.lang == 'en' else 'ascend-950-overview.gif'
-                    self.assertIn(
-                        (output / 'assets' / image).resolve(),
-                        {(output / name).parent.joinpath(src).resolve() for src in document.images},
-                    )
+                    expected_images = {(output / 'assets' / name).resolve() for name in OPERATOR_GIFS[document.lang]}
+                    actual_images = {(output / name).parent.joinpath(src).resolve() for src in document.images}
+                    self.assertEqual(actual_images, expected_images)
+                    self.assertEqual(document.operator_views, {
+                        'show-megamoe': True, 'show-fa': False, 'show-dsa': False,
+                    })
+                    self.assertTrue({'figure-megamoe', 'figure-fa', 'figure-dsa'} <= document.ids)
                 self.assertEqual(
                     {(output / name).parent.joinpath(script).resolve() for script in document.scripts},
                     {(output / 'assets' / script).resolve() for script in scripts},
@@ -241,12 +252,13 @@ class SiteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'site'
             build(output)
-            for image in ('ascend-950-overview.gif', 'ascend-950-overview.en.gif'):
-                public_image = (output / 'assets' / image).read_bytes()
-                self.assertEqual(public_image, (ROOT / 'site' / image).read_bytes())
-                self.assertEqual(public_image[:6], b'GIF89a')
-                self.assertEqual(int.from_bytes(public_image[6:8], 'little'), 1160)
-                self.assertEqual(int.from_bytes(public_image[8:10], 'little'), 936)
+            for locale in OPERATOR_GIFS.values():
+                for image in locale:
+                    public_image = (output / 'assets' / image).read_bytes()
+                    self.assertEqual(public_image, (ROOT / 'site' / image).read_bytes())
+                    self.assertEqual(public_image[:6], b'GIF89a')
+                    self.assertEqual(int.from_bytes(public_image[6:8], 'little'), 1160)
+                    self.assertEqual(int.from_bytes(public_image[8:10], 'little'), 875)
             for path in output.rglob('*'):
                 if path.suffix in {'.html', '.js', '.css', '.json', '.svg'}:
                     text = path.read_text(encoding='utf-8')
