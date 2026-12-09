@@ -272,6 +272,8 @@ button { font: inherit; }
 .site-footer > div { color: var(--muted); min-height: 5.2rem; padding-block: 1rem; flex-wrap: wrap; }
 .site-footer a, .site-footer button { font-size: .84rem; color: var(--muted); }
 .site-footer .footer-brand { font-size: 1rem; font-weight: 760; color: var(--ink); text-decoration: none; }
+.site-disclaimer { flex-basis: 100%; margin: 0; font-size: .84rem; }
+.site-disclaimer strong { margin-inline-end: .35rem; color: var(--ink); }
 #analytics-settings {
   border: 0;
   background: none;

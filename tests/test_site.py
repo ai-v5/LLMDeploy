@@ -204,8 +204,13 @@ class SiteTests(unittest.TestCase):
                 landing = name in ('index.html', 'en/index.html')
                 relative_name = name.removeprefix('en/')
                 architecture = relative_name == 'operators/ascend-950.html'
+                rendered = (output / name).read_text(encoding='utf-8')
+                footer = rendered.split('<footer', 1)[1].split('</footer>', 1)[0]
+                notice = ('Disclaimer</strong> The information and materials on this site are publicly available'
+                          if document.lang == 'en' else '免责声明</strong> 本站展示的信息和资料均可通过外部公开渠道获取')
+                self.assertIn('id="site-disclaimer"', footer)
+                self.assertIn(notice, footer)
                 if not landing:
-                    rendered = (output / name).read_text(encoding='utf-8')
                     self.assertNotIn('desktop-nav', rendered)
                     self.assertNotIn('mobile-nav', rendered)
                     locale_home = public_url('en/index.html' if name.startswith('en/') else 'index.html')

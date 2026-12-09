@@ -40,6 +40,8 @@ LABELS = {
     'zh-CN': {
         'skip': '跳到正文', 'locale': '语言',
         'license': '原创内容采用 AGPL-3.0-only，上游保留原许可。',
+        'disclaimer_heading': '免责声明',
+        'disclaimer': '本站展示的信息和资料均可通过外部公开渠道获取，仅供技术交流与参考。产品规格及使用要求以官方文档为准。',
         'settings': '统计设置', 'privacy': 'Google 隐私权政策',
         'consent': '经您允许，本站使用 Google Analytics 统计页面访问和互动，可能使用 Cookie 并处理页面地址、设备信息与近似地区。拒绝后不加载统计代码。',
         'change': '可随时通过“统计设置”更改选择。',
@@ -49,6 +51,8 @@ LABELS = {
     'en': {
         'skip': 'Skip to content', 'locale': 'Language',
         'license': 'Original content is AGPL-3.0-only. Upstream licenses still apply.',
+        'disclaimer_heading': 'Disclaimer',
+        'disclaimer': 'The information and materials on this site are publicly available through external sources and are provided for technical reference. Refer to the official documentation for product specifications and usage requirements.',
         'settings': 'Analytics settings', 'privacy': 'Google Privacy Policy',
         'consent': 'With your permission, Google Analytics measures page visits and interactions. It may use cookies and process page URLs, device information, and approximate location. Declining keeps analytics disabled.',
         'change': 'You can change your choice in Analytics settings.',
@@ -274,7 +278,8 @@ def render_page(page, config, content, verification):
 <body class="{'landing' if landing else 'document'}"><a class="skip" href="#content">{labels['skip']}</a>
 {header}{content}
 <footer class="site-footer"><div><a class="footer-brand" href="{home}">LLMDeploy</a>
-{license_notice}<button type="button" id="analytics-settings">{labels['settings']}</button></div></footer>
+{license_notice}<button type="button" id="analytics-settings">{labels['settings']}</button>
+<p id="site-disclaimer" class="site-disclaimer"><strong>{labels['disclaimer_heading']}</strong> {labels['disclaimer']}</p></div></footer>
 <div id="analytics-consent" role="region" aria-label="{labels['settings']}" hidden><div class="consent-inner"><p>{labels['consent']} <a href="https://policies.google.com/privacy">{labels['privacy']}</a>{privacy_separator}{labels['change']}</p><p id="analytics-storage-warning" hidden>{labels['storage']}</p><div class="consent-actions"><button type="button" id="analytics-accept">{labels['accept']}</button><button type="button" id="analytics-reject">{labels['reject']}</button></div></div></div>
 </body></html>
 '''
