@@ -13,7 +13,8 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 HOME_SOURCES = {'index.html': 'site/home.html', 'en/index.html': 'site/home.en.html'}
 ARCHITECTURE_PAGE = 'operators/ascend-950.html'
-PUBLIC_ASSETS = ('style.css', 'home.css', 'home.js', 'analytics.js', 'ascend-950-overview.gif')
+ARCHITECTURE_GIFS = {'zh-CN': 'ascend-950-overview.gif', 'en': 'ascend-950-overview.en.gif'}
+PUBLIC_ASSETS = ('style.css', 'home.css', 'home.js', 'analytics.js', *ARCHITECTURE_GIFS.values())
 DEPLOYMENT_TABS = (
     ('deployments', '推理部署', 'Inference'),
     ('training', '训练部署', 'Training'),
@@ -198,12 +199,14 @@ def render_page(page, config, content, verification):
 
     assets = posixpath.relpath('assets', posixpath.dirname(page['output']) or '.')
     if architecture:
-        description = ('HiZQ memory, DaVinci AI Cores, and UnifiedBus on Ascend 950DT'
-                       if lang == 'en' else '昇腾 950DT 的 HiZQ 内存、达芬奇 AI Core 和灵衢互联')
+        gif = f'{assets}/{ARCHITECTURE_GIFS[lang]}'
+        description = ('Ascend 950DT architecture and forward pipelines for MegaMoE, FlashAttention, and DSA'
+                       if lang == 'en' else '昇腾 950DT 芯片架构及 MegaMoE、FlashAttention 和 DSA 前向流水')
+        open_gif = 'Open full-size GIF' if lang == 'en' else '打开原尺寸 GIF'
         figure = (
             '<figure class="architecture-overview">'
-            f'<img src="{assets}/ascend-950-overview.gif" alt="{description}" '
-            'width="1120" height="370" decoding="async" loading="lazy"></figure>'
+            f'<img src="{gif}" alt="{description}" width="1160" height="936" decoding="async" loading="lazy">'
+            f'<figcaption><a href="{gif}">{open_gif}</a></figcaption></figure>'
         )
         content = content.replace('<!-- ascend-950-overview -->', figure)
     home_style = f'<link rel="stylesheet" href="{assets}/home.css">' if landing else ''
