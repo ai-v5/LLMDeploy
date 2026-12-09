@@ -2,11 +2,11 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1>昇腾模型<br>部署指南</h1>
-        <p>按模型查找构建、启动和验收步骤，也可以直接进入换机和运维指南。</p>
+        <h1>昇腾模型<br>训练与部署</h1>
+        <p>按模型查找训练和推理部署配方，核对权重、数据、版本与验收范围。</p>
         <div class="hero-actions">
           <a class="primary-action" href="#deployments">浏览部署方案 <span aria-hidden="true">↓</span></a>
-          <a class="secondary-action" href="../docs/migration.md">换机检查 <span aria-hidden="true">↗</span></a>
+          <a class="secondary-action training-shortcut" href="#training">浏览训练配方 <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <figure class="topology" aria-label="单机八卡部署">
@@ -37,6 +37,29 @@
         </article>
       </div>
       <p class="verification-note">DeepInfer 双机方案已完成有限的原生推理验证，双机在线 API 尚未验收。</p>
+    </section>
+    <section class="training-section" id="training" aria-labelledby="training-title">
+      <div class="section-title">
+        <h2 id="training-title">模型训练</h2>
+        <p class="training-model">Qwen4-35B-A3B <span>Ascend 950DT</span></p>
+      </div>
+      <div class="training-grid">
+        <a class="training-card" href="../docs/training/qwen4.md#fp8-lora">
+          <h3>FP8 底座 LoRA</h3>
+          <p>用 BF16 训练注意力 LoRA，合并并导出原生 FP8 权重。</p>
+          <span class="training-link">查看配方 <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="training-card" href="../docs/training/qwen4.md#mxfp4-sft">
+          <h3>MXFP4 全参 SFT</h3>
+          <p>8 卡 FSDP2 全参训练，使用原生 W4A8 专家前向。</p>
+          <span class="training-link">查看配方 <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="training-card" href="../docs/training/qwen4.md#vq4-sft">
+          <h3>2-bit VQ4 全参 SFT</h3>
+          <p>按固定码本和尺度训练，输出 2.356 bit/权重的专家格式。</p>
+          <span class="training-link">查看配方 <span aria-hidden="true">↗</span></span>
+        </a>
+      </div>
     </section>
     <section aria-labelledby="video-generation">
       <div class="section-title"><h2 id="video-generation">音视频生成</h2></div>

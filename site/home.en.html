@@ -2,11 +2,11 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1>Deploy models<br>on Ascend</h1>
-        <p>Find build, launch, and verification guides by model, plus host migration and operations.</p>
+        <h1>Train &amp; deploy<br>on Ascend</h1>
+        <p>Find training and inference deployment recipes by model, with pinned weights, data, versions, and verification details.</p>
         <div class="hero-actions">
           <a class="primary-action" href="#deployments">Browse deployments <span aria-hidden="true">↓</span></a>
-          <a class="secondary-action" href="../docs/en/migration.md">Host migration checks <span aria-hidden="true">↗</span></a>
+          <a class="secondary-action training-shortcut" href="#training">Browse training recipes <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <figure class="topology" aria-label="Single-node eight-card deployment">
@@ -37,6 +37,29 @@
         </article>
       </div>
       <p class="verification-note">Limited native inference passed on both two-node DeepInfer topologies. Online API verification is pending.</p>
+    </section>
+    <section class="training-section" id="training" aria-labelledby="training-title">
+      <div class="section-title">
+        <h2 id="training-title">Model training</h2>
+        <p class="training-model">Qwen4-35B-A3B <span>Ascend 950DT</span></p>
+      </div>
+      <div class="training-grid">
+        <a class="training-card" href="../docs/en/qwen4-training.md#fp8-lora">
+          <h3>FP8-base LoRA</h3>
+          <p>Train attention LoRA in BF16, then merge and export native FP8 weights.</p>
+          <span class="training-link">View recipe <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="training-card" href="../docs/en/qwen4-training.md#mxfp4-sft">
+          <h3>MXFP4 full SFT</h3>
+          <p>Run full-parameter FSDP2 on eight cards with native W4A8 expert forwards.</p>
+          <span class="training-link">View recipe <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="training-card" href="../docs/en/qwen4-training.md#vq4-sft">
+          <h3>2-bit VQ4 full SFT</h3>
+          <p>Train against fixed codebooks and scales, then export routed experts at 2.356 bits per weight.</p>
+          <span class="training-link">View recipe <span aria-hidden="true">↗</span></span>
+        </a>
+      </div>
     </section>
     <section aria-labelledby="video-generation">
       <div class="section-title"><h2 id="video-generation">Audio and video generation</h2></div>
