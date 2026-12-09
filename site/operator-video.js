@@ -47,8 +47,12 @@
     }
 
     function seek(time) {
-      if (video.readyState === 0) pending = time;
-      else video.currentTime = time;
+      if (video.readyState === 0) {
+        pending = time;
+        if (video.paused && video.networkState !== HTMLMediaElement.NETWORK_LOADING) video.load();
+      } else {
+        video.currentTime = time;
+      }
       syncProgress();
     }
 
