@@ -8,11 +8,6 @@
   padding-inline: var(--gutter);
 }
 .hero-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .5rem 1.5rem;
   padding-block: clamp(.85rem, 1.8vw, 1.3rem);
 }
 .hero h1 {
@@ -22,20 +17,9 @@
   line-height: 1.16;
   margin: 0;
 }
-.operations-shortcut {
-  padding: .36rem .68rem;
-  border: 1px solid #a9cfba80;
-  border-radius: .45rem;
-  color: #edf9f1;
-  font-size: .87rem;
-  font-weight: 660;
-  text-decoration: none;
-}
-.operations-shortcut:hover { background: #d8f6e423; }
-.operations-shortcut:focus-visible { outline-color: #cbf5dc; }
 .home-content { padding-block: clamp(1.1rem, 2.7vw, 2rem) 3.2rem; }
 .deployment-panel, .operations { scroll-margin-top: 8rem; }
-.deployment-panel + .deployment-panel, .deployment-panel > section + section, .operations { margin-top: 2rem; }
+.deployment-panel + .deployment-panel, .deployment-panel > section + section { margin-top: 2rem; }
 .deployment-panel[role="tabpanel"] { margin-top: 0; }
 .section-title { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: baseline; justify-content: space-between; margin-bottom: .8rem; }
 .section-title h2 {

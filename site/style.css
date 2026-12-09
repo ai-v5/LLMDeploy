@@ -181,6 +181,11 @@ button { font: inherit; }
   height: auto;
   border-radius: .85rem;
 }
+.architecture-overview figcaption {
+  margin-top: .45rem;
+  text-align: end;
+  font-size: .85rem;
+}
 .site-footer { border-top: 1px solid var(--line); }
 .site-footer > div { color: var(--muted); min-height: 5.2rem; padding-block: 1rem; flex-wrap: wrap; }
 .site-footer a, .site-footer button { font-size: .84rem; color: var(--muted); }

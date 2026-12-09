@@ -17,11 +17,18 @@ class Document(HTMLParser):
         self.anchor_links = []
         self.deployment_tabs = {}
         self.images = []
+        self.section_parents = {}
+        self.containers = []
         self.lang, self.canonical, self.alternates, self.language_links = None, None, {}, {}
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'section' and 'aria-labelledby' in attrs:
+            self.section_parents[attrs['aria-labelledby']] = next(
+                (element_id for element_id in reversed(self.containers) if element_id), None)
+        if tag in ('section', 'div'):
+            self.containers.append(attrs.get('id'))
         if tag == 'html':
             self.lang = attrs.get('lang')
         if tag == 'link' and attrs.get('rel') == 'canonical':
@@ -44,6 +51,10 @@ class Document(HTMLParser):
             self.images.append(attrs['src'])
         if tag == 'meta' and 'name' in attrs:
             self.meta[attrs['name']] = attrs.get('content')
+
+    def handle_endtag(self, tag):
+        if tag in ('section', 'div') and self.containers:
+            self.containers.pop()
 
 
 class SiteTests(unittest.TestCase):
@@ -149,7 +160,11 @@ class SiteTests(unittest.TestCase):
                                'a5/950dt/vllm-qwen4-w4a8-routed.html'):
                     self.assertIn(public_url(prefix + linked), documents[prefix + 'index.html'].anchor_links)
                 home = documents[prefix + 'index.html']
-                self.assertTrue({'deployments', 'training', 'operators'} <= home.ids)
+                self.assertTrue({'deployments', 'training', 'operators', 'operations'} <= home.ids)
+                inference_sections = [section for section, parent in home.section_parents.items()
+                                      if parent == 'deployments']
+                self.assertEqual(inference_sections[-1], 'operations-title')
+                self.assertNotIn('#operations', home.anchor_links)
                 self.assertEqual(home.deployment_tabs, {
                     'deployments': ('#deployments', 'location'),
                     'training': ('#training', None),
@@ -162,7 +177,8 @@ class SiteTests(unittest.TestCase):
                 model_document = (output / (prefix + 'a5/950dt/vllm-qwen4-w4a8-routed.html')).read_text(encoding='utf-8')
                 self.assertIn('W4A8_MXFP routed expert selected', model_document)
                 self.assertIn('--runtime=ascend', model_document)
-            assets = {'style.css', 'home.css', 'home.js', 'ascend-950-overview.gif', 'analytics.js'}
+            assets = {'style.css', 'home.css', 'home.js', 'analytics.js',
+                      'ascend-950-overview.gif', 'ascend-950-overview.en.gif'}
             expected = (set(documents) | {'assets/' + asset for asset in assets}
                         | {'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', [])))
             self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}, expected)
@@ -189,8 +205,9 @@ class SiteTests(unittest.TestCase):
                 if landing:
                     scripts.add('home.js')
                 if landing or architecture:
+                    image = 'ascend-950-overview.en.gif' if document.lang == 'en' else 'ascend-950-overview.gif'
                     self.assertIn(
-                        (output / 'assets/ascend-950-overview.gif').resolve(),
+                        (output / 'assets' / image).resolve(),
                         {(output / name).parent.joinpath(src).resolve() for src in document.images},
                     )
                 self.assertEqual(
@@ -218,15 +235,18 @@ class SiteTests(unittest.TestCase):
                 build(output)
 
     @unittest.skipUnless(importlib.util.find_spec('markdown'), 'Install site/requirements.txt for Pages verification')
-    def test_public_architecture_contains_only_the_public_gif(self):
+    def test_public_architecture_contains_only_the_public_renders(self):
         markers = ('data-ascend-950', 'data-chip-mode', 'data-active-paths',
                    'const programs =', 'chip-pulse', 'ascend-950-private', 'ascend-950.js', 'ascend-950.css')
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'site'
             build(output)
-            public_image = output / 'assets/ascend-950-overview.gif'
-            self.assertEqual(public_image.read_bytes(), (ROOT / 'site' / public_image.name).read_bytes())
-            self.assertEqual(public_image.read_bytes()[:6], b'GIF89a')
+            for image in ('ascend-950-overview.gif', 'ascend-950-overview.en.gif'):
+                public_image = (output / 'assets' / image).read_bytes()
+                self.assertEqual(public_image, (ROOT / 'site' / image).read_bytes())
+                self.assertEqual(public_image[:6], b'GIF89a')
+                self.assertEqual(int.from_bytes(public_image[6:8], 'little'), 1160)
+                self.assertEqual(int.from_bytes(public_image[8:10], 'little'), 936)
             for path in output.rglob('*'):
                 if path.suffix in {'.html', '.js', '.css', '.json', '.svg'}:
                     text = path.read_text(encoding='utf-8')
