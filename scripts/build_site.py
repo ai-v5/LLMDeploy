@@ -12,6 +12,13 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME_SOURCES = {'index.html': 'site/home.html', 'en/index.html': 'site/home.en.html'}
+ARCHITECTURE_PAGE = 'operators/ascend-950.html'
+PUBLIC_ASSETS = ('style.css', 'home.css', 'home.js', 'analytics.js', 'ascend-950-overview.gif')
+DEPLOYMENT_TABS = (
+    ('deployments', '推理部署', 'Inference'),
+    ('training', '训练部署', 'Training'),
+    ('operators', '算子部署', 'Operators'),
+)
 LABELS = {
     'zh-CN': {
         'skip': '跳到正文', 'locale': '语言',
@@ -96,6 +103,8 @@ class Links(HTMLParser):
         path = posixpath.normpath(posixpath.join(posixpath.dirname(self.source), unquote(url.path)))
         if path.startswith('../') or path.startswith('/'):
             raise ValueError('DOCUMENT_LINK_OUTSIDE_REPOSITORY')
+        if path.split('/', 1)[0].casefold() == 'local':
+            raise ValueError('PRIVATE_DOCUMENT_LINK:' + self.source + ':' + path)
         target = self.root / path
         if not target.exists():
             raise ValueError('BROKEN_DOCUMENT_LINK:' + self.source + ':' + path)
@@ -160,14 +169,26 @@ def render_page(page, config, content, verification):
     alternate = canonical_url(config, page['alternate'])
     zh_url, en_url = (alternate, canonical) if lang == 'en' else (canonical, alternate)
     landing = page['output'] in HOME_SOURCES
+    architecture = landing or page['output'].removeprefix('en/') == ARCHITECTURE_PAGE
 
     def language_link(code, name, url):
         active = ' aria-current="page"' if lang == code else ''
         return f'<a href="{url}" lang="{code}" hreflang="{code}"{active}>{name}</a>'
 
+    nav_label = 'Deployment categories' if lang == 'en' else '部署类别'
+    category = page.get('category', 'deployments')
+    tab_links = []
+    for anchor, zh_label, en_label in DEPLOYMENT_TABS:
+        href = f'#{anchor}' if landing else f'{home}#{anchor}'
+        current = ' aria-current="location"' if category == anchor else ''
+        label = en_label if lang == 'en' else zh_label
+        tab_links.append(f'<a id="tab-{anchor}" href="{href}"{current}>{label}</a>')
+    tabs_behavior = ' data-deployment-tabs' if landing else ''
+    tabs = f'<nav class="deployment-tabs" aria-label="{nav_label}"{tabs_behavior}>{"".join(tab_links)}</nav>'
     github = f'<a class="github-link" href="{repository}">GitHub <span aria-hidden="true">↗</span></a>' if landing else ''
     header = f'''<header class="site-header"><div class="header-inner">
 <a class="brand" href="{home}"><span class="brand-mark" aria-hidden="true"></span>LLMDeploy</a>
+{tabs}
 <div class="header-controls">{github}
 <nav class="language-switch" aria-label="{labels['locale']}">
 {language_link('zh-CN', '中文', zh_url)}{language_link('en', 'English', en_url)}
@@ -176,7 +197,17 @@ def render_page(page, config, content, verification):
         content = f'<div class="standalone"><main class="guide" id="content">{content}</main></div>'
 
     assets = posixpath.relpath('assets', posixpath.dirname(page['output']) or '.')
+    if architecture:
+        description = ('HiZQ memory, DaVinci AI Cores, and UnifiedBus on Ascend 950DT'
+                       if lang == 'en' else '昇腾 950DT 的 HiZQ 内存、达芬奇 AI Core 和灵衢互联')
+        figure = (
+            '<figure class="architecture-overview">'
+            f'<img src="{assets}/ascend-950-overview.gif" alt="{description}" '
+            'width="1120" height="370" decoding="async" loading="lazy"></figure>'
+        )
+        content = content.replace('<!-- ascend-950-overview -->', figure)
     home_style = f'<link rel="stylesheet" href="{assets}/home.css">' if landing else ''
+    home_script = f'<script src="{assets}/home.js" defer></script>' if landing else ''
     meta = f'<meta name="google-site-verification" content="{verification}">' if verification else ''
     title, description = (html.escape(page[key], quote=True) for key in ('title', 'description'))
     og_locale = 'en_US' if lang == 'en' else 'zh_CN'
@@ -190,7 +221,7 @@ def render_page(page, config, content, verification):
 <link rel="alternate" hreflang="zh-CN" href="{zh_url}"><link rel="alternate" hreflang="en" href="{en_url}"><link rel="alternate" hreflang="x-default" href="{zh_url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="{og_locale}">
 <meta property="og:title" content="{title}"><meta property="og:url" content="{canonical}"><meta property="og:description" content="{description}">{meta}
-<link rel="stylesheet" href="{assets}/style.css">{home_style}
+<link rel="stylesheet" href="{assets}/style.css">{home_style}{home_script}
 <link rel="sitemap" type="application/xml" href="{config['url']}sitemap.xml"><script src="{assets}/analytics.js" defer></script></head>
 <body class="{'landing' if landing else 'document'}"><a class="skip" href="#content">{labels['skip']}</a>
 {header}{content}
@@ -211,7 +242,7 @@ def build(output, root=ROOT):
     # Require a new directory so no stale files or private inputs survive.
     output.mkdir(parents=True, exist_ok=False)
     (output / 'assets').mkdir()
-    for asset in ('style.css', 'home.css', 'analytics.js'):
+    for asset in PUBLIC_ASSETS:
         (output / 'assets' / asset).write_bytes((root / 'site' / asset).read_bytes())
     for name, raw in verification_assets.items():
         (output / name).write_bytes(raw)
