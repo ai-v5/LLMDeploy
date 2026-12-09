@@ -10,8 +10,8 @@ from xml.etree import ElementTree as ET
 from scripts.build_site import ROOT, Links, build, pages, slug, verification_files
 
 
-OPERATOR_GIFS = {
-    lang: tuple(f'ascend-950-{operator}{suffix}.gif' for operator in ('megamoe', 'fa', 'dsa'))
+OPERATOR_MEDIA = {
+    lang: tuple(f'ascend-950-{operator}{suffix}' for operator in ('megamoe', 'fa', 'dsa'))
     for lang, suffix in (('zh-CN', ''), ('en', '.en'))
 }
 
@@ -22,7 +22,8 @@ class Document(HTMLParser):
         self.links, self.ids, self.meta, self.scripts = [], set(), {}, []
         self.anchor_links = []
         self.deployment_tabs = {}
-        self.images = []
+        self.videos, self.video_sources = [], []
+        self.chapter_times = []
         self.operator_views = {}
         self.section_parents = {}
         self.containers = []
@@ -54,8 +55,12 @@ class Document(HTMLParser):
                     self.deployment_tabs[attrs['id'][4:]] = (attrs['href'], attrs.get('aria-current'))
         if tag == 'script' and 'src' in attrs:
             self.scripts.append(attrs['src'])
-        if tag == 'img' and 'src' in attrs:
-            self.images.append(attrs['src'])
+        if tag == 'video':
+            self.videos.append(attrs)
+        if tag == 'source' and attrs.get('type') == 'video/mp4':
+            self.video_sources.append(attrs['src'])
+        if tag == 'button' and 'data-seek' in attrs:
+            self.chapter_times.append((attrs['data-seek'], attrs.get('aria-current')))
         if tag == 'input' and attrs.get('name') == 'operator-view':
             self.operator_views[attrs['id']] = 'checked' in attrs
         if tag == 'meta' and 'name' in attrs:
@@ -173,6 +178,8 @@ class SiteTests(unittest.TestCase):
                 inference_sections = [section for section, parent in home.section_parents.items()
                                       if parent == 'deployments']
                 self.assertEqual(inference_sections[-1], 'operations-title')
+                self.assertEqual([section for section, parent in home.section_parents.items()
+                                  if parent == 'operators'], ['architecture-title'])
                 self.assertNotIn('#operations', home.anchor_links)
                 self.assertEqual(home.deployment_tabs, {
                     'deployments': ('#deployments', 'location'),
@@ -186,8 +193,9 @@ class SiteTests(unittest.TestCase):
                 model_document = (output / (prefix + 'a5/950dt/vllm-qwen4-w4a8-routed.html')).read_text(encoding='utf-8')
                 self.assertIn('W4A8_MXFP routed expert selected', model_document)
                 self.assertIn('--runtime=ascend', model_document)
-            assets = {'style.css', 'home.css', 'home.js', 'analytics.js',
-                      *(gif for locale in OPERATOR_GIFS.values() for gif in locale)}
+            assets = {'style.css', 'home.css', 'home.js', 'analytics.js', 'operator-video.js',
+                      *(stem + extension for locale in OPERATOR_MEDIA.values() for stem in locale
+                        for extension in ('.mp4', '.webp', '.gif'))}
             expected = (set(documents) | {'assets/' + asset for asset in assets}
                         | {'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', [])))
             self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}, expected)
@@ -214,9 +222,21 @@ class SiteTests(unittest.TestCase):
                 if landing:
                     scripts.add('home.js')
                 if landing or architecture:
-                    expected_images = {(output / 'assets' / name).resolve() for name in OPERATOR_GIFS[document.lang]}
-                    actual_images = {(output / name).parent.joinpath(src).resolve() for src in document.images}
-                    self.assertEqual(actual_images, expected_images)
+                    scripts.add('operator-video.js')
+                    stems = OPERATOR_MEDIA[document.lang]
+                    for field, extension in (
+                            (document.video_sources, '.mp4'), ([video['poster'] for video in document.videos], '.webp')):
+                        expected_media = {(output / 'assets' / (stem + extension)).resolve() for stem in stems}
+                        actual_media = {(output / name).parent.joinpath(src).resolve() for src in field}
+                        self.assertEqual(actual_media, expected_media)
+                    self.assertEqual(len(document.videos), 3)
+                    for video in document.videos:
+                        self.assertTrue({'controls', 'playsinline'} <= video.keys())
+                        self.assertEqual(video['preload'], 'none')
+                        self.assertNotIn('autoplay', video)
+                    expected_chapters = [(f'{index * 3.2:.1f}', 'step' if index == 0 else None)
+                                         for count in (7, 6, 7) for index in range(count)]
+                    self.assertEqual(document.chapter_times, expected_chapters)
                     self.assertEqual(document.operator_views, {
                         'show-megamoe': True, 'show-fa': False, 'show-dsa': False,
                     })
@@ -252,13 +272,20 @@ class SiteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'site'
             build(output)
-            for locale in OPERATOR_GIFS.values():
-                for image in locale:
-                    public_image = (output / 'assets' / image).read_bytes()
-                    self.assertEqual(public_image, (ROOT / 'site' / image).read_bytes())
-                    self.assertEqual(public_image[:6], b'GIF89a')
-                    self.assertEqual(int.from_bytes(public_image[6:8], 'little'), 1160)
-                    self.assertEqual(int.from_bytes(public_image[8:10], 'little'), 875)
+            for locale in OPERATOR_MEDIA.values():
+                for stem in locale:
+                    for extension in ('.mp4', '.webp', '.gif'):
+                        name = stem + extension
+                        asset = (output / 'assets' / name).read_bytes()
+                        self.assertEqual(asset, (ROOT / 'site' / name).read_bytes())
+                        if extension == '.mp4':
+                            self.assertEqual(asset[4:8], b'ftyp')
+                            self.assertGreater(asset.find(b'moov'), 0)
+                            self.assertLess(asset.find(b'moov'), asset.find(b'mdat'))
+                        elif extension == '.webp':
+                            self.assertEqual((asset[:4], asset[8:12]), (b'RIFF', b'WEBP'))
+                        else:
+                            self.assertEqual(asset[:6], b'GIF89a')
             for path in output.rglob('*'):
                 if path.suffix in {'.html', '.js', '.css', '.json', '.svg'}:
                     text = path.read_text(encoding='utf-8')

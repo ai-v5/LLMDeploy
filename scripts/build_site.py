@@ -14,12 +14,23 @@ ROOT = Path(__file__).resolve().parents[1]
 HOME_SOURCES = {'index.html': 'site/home.html', 'en/index.html': 'site/home.en.html'}
 ARCHITECTURE_PAGE = 'operators/ascend-950.html'
 ARCHITECTURE_OPERATORS = {'megamoe': 'MegaMoE', 'fa': 'FA', 'dsa': 'DSA'}
-ARCHITECTURE_GIFS = {
-    lang: {operator: f'ascend-950-{operator}{suffix}.gif' for operator in ARCHITECTURE_OPERATORS}
+ARCHITECTURE_MEDIA = {
+    lang: {operator: f'ascend-950-{operator}{suffix}' for operator in ARCHITECTURE_OPERATORS}
     for lang, suffix in (('zh-CN', ''), ('en', '.en'))
 }
-PUBLIC_ASSETS = ('style.css', 'home.css', 'home.js', 'analytics.js',
-                 *(gif for locale in ARCHITECTURE_GIFS.values() for gif in locale.values()))
+OPERATOR_CHAPTERS = {
+    'megamoe': (('路由', 'Routing'), ('Dispatch', 'Dispatch'), ('GEMM₁', 'GEMM₁'),
+                ('SwiGLU', 'SwiGLU'), ('GEMM₂', 'GEMM₂'), ('Combine', 'Combine')),
+    'fa': (('预取 Q/K/V', 'Prefetch Q/K/V'), ('QKᵀ', 'QKᵀ'), ('Softmax', 'Softmax'),
+           ('PV', 'PV'), ('写回', 'Store')),
+    'dsa': (('索引打分', 'Index scoring'), ('Top-K', 'Top-K'), ('Gather KV', 'Gather KV'),
+            ('转换与供数', 'Convert and feed'), ('稀疏 QK', 'Sparse QK'), ('PV 与写回', 'PV and store')),
+}
+PUBLIC_ASSETS = (
+    'style.css', 'home.css', 'home.js', 'analytics.js', 'operator-video.js',
+    *(stem + extension for locale in ARCHITECTURE_MEDIA.values() for stem in locale.values()
+      for extension in ('.gif', '.mp4', '.webp')),
+)
 DEPLOYMENT_TABS = (
     ('deployments', '推理部署', 'Inference'),
     ('training', '训练部署', 'Training'),
@@ -166,22 +177,37 @@ def verification_files(config, root):
 
 
 def render_architecture_gallery(lang, assets):
-    legend = 'Operator animation' if lang == 'en' else '选择算子动画'
-    open_gif = 'Open full-size GIF' if lang == 'en' else '打开原尺寸 GIF'
+    english = lang == 'en'
+    legend = 'Operator video' if english else '选择算子视频'
+    open_gif = 'GIF version' if english else '查看 GIF 版'
+    open_video = 'Open MP4' if english else '打开 MP4'
+    chapter_label = 'Video chapters' if english else '视频步骤'
     options, figures = [], []
     for operator, label in ARCHITECTURE_OPERATORS.items():
-        gif = f'{assets}/{ARCHITECTURE_GIFS[lang][operator]}'
+        media = f'{assets}/{ARCHITECTURE_MEDIA[lang][operator]}'
         checked = ' checked' if operator == 'megamoe' else ''
         description = (f'Ascend 950DT · {label} forward pipeline'
-                       if lang == 'en' else f'昇腾 950DT · {label} 前向流水')
+                       if english else f'昇腾 950DT · {label} 前向流水')
+        chapter_names = (*OPERATOR_CHAPTERS[operator], ('负载示例', 'Workloads'))
+        chapters = []
+        for index, names in enumerate(chapter_names):
+            start = index * 3.2
+            current = ' aria-current="step"' if index == 0 else ''
+            chapters.append(
+                f'<button type="button" data-seek="{start:.1f}"{current}>'
+                f'<span class="video-time" aria-hidden="true">0:{int(start):02d}</span>{names[english]}</button>'
+            )
         options.append(
             f'<input type="radio" name="operator-view" id="show-{operator}"{checked}>'
             f'<label for="show-{operator}">{label}</label>'
         )
         figures.append(
-            f'<figure class="architecture-overview" id="figure-{operator}">'
-            f'<img src="{gif}" alt="{description}" width="1160" height="875" decoding="async" loading="lazy">'
-            f'<figcaption><a href="{gif}">{open_gif}</a></figcaption></figure>'
+            f'<figure class="architecture-overview" id="figure-{operator}" data-operator-video>'
+            f'<video controls playsinline preload="none" width="1740" height="1314" '
+            f'poster="{media}.webp" aria-label="{description}">'
+            f'<source src="{media}.mp4" type="video/mp4"><a href="{media}.mp4">{open_video}</a></video>'
+            f'<div class="video-chapters" role="group" aria-label="{chapter_label}" hidden>{"".join(chapters)}</div>'
+            f'<figcaption><a href="{media}.gif">{open_gif}</a></figcaption></figure>'
         )
     return (f'<fieldset class="architecture-gallery"><legend>{legend}</legend>'
             f'<div class="architecture-options">{"".join(options)}</div>{"".join(figures)}</fieldset>')
@@ -229,6 +255,7 @@ def render_page(page, config, content, verification):
         content = content.replace('<!-- ascend-950-overview -->', render_architecture_gallery(lang, assets))
     home_style = f'<link rel="stylesheet" href="{assets}/home.css">' if landing else ''
     home_script = f'<script src="{assets}/home.js" defer></script>' if landing else ''
+    video_script = f'<script src="{assets}/operator-video.js" defer></script>' if architecture else ''
     meta = f'<meta name="google-site-verification" content="{verification}">' if verification else ''
     title, description = (html.escape(page[key], quote=True) for key in ('title', 'description'))
     og_locale = 'en_US' if lang == 'en' else 'zh_CN'
@@ -242,7 +269,7 @@ def render_page(page, config, content, verification):
 <link rel="alternate" hreflang="zh-CN" href="{zh_url}"><link rel="alternate" hreflang="en" href="{en_url}"><link rel="alternate" hreflang="x-default" href="{zh_url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="{og_locale}">
 <meta property="og:title" content="{title}"><meta property="og:url" content="{canonical}"><meta property="og:description" content="{description}">{meta}
-<link rel="stylesheet" href="{assets}/style.css">{home_style}{home_script}
+<link rel="stylesheet" href="{assets}/style.css">{home_style}{home_script}{video_script}
 <link rel="sitemap" type="application/xml" href="{config['url']}sitemap.xml"><script src="{assets}/analytics.js" defer></script></head>
 <body class="{'landing' if landing else 'document'}"><a class="skip" href="#content">{labels['skip']}</a>
 {header}{content}

@@ -220,14 +220,48 @@ button { font: inherit; }
 .architecture-gallery:has(#show-megamoe:checked) #figure-megamoe,
 .architecture-gallery:has(#show-fa:checked) #figure-fa,
 .architecture-gallery:has(#show-dsa:checked) #figure-dsa { display: block; }
-.architecture-overview img {
+.architecture-overview video {
   display: block;
   width: auto;
   height: auto;
   max-inline-size: min(100%, 46rem);
-  max-block-size: min(61vh, 35rem);
+  max-block-size: min(58vh, 34rem);
   margin-inline: auto;
   border-radius: .7rem;
+  background: #102820;
+}
+.video-chapters:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+  margin: .65rem auto 0;
+}
+.video-chapters button {
+  padding: .32rem .62rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: .85rem;
+}
+.video-chapters button:hover { border-color: var(--accent); }
+.video-chapters button[aria-current="step"] {
+  border-color: var(--accent);
+  background: #e0eee7;
+  color: #124b3b;
+  font-weight: 690;
+}
+.video-time {
+  margin-inline-end: .3rem;
+  color: #426255;
+  font-size: .76rem;
+  font-variant-numeric: tabular-nums;
+}
+.architecture-overview video:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: .18rem;
 }
 .architecture-overview figcaption {
   margin-top: .45rem;
