@@ -186,6 +186,10 @@ def render_architecture_gallery(lang, assets):
     open_gif = 'GIF version' if english else '查看 GIF 版'
     open_video = 'Open MP4' if english else '打开 MP4'
     chapter_label = 'Video chapters' if english else '视频步骤'
+    controls_label = 'Playback controls' if english else '播放控制'
+    progress_label = 'Playback progress' if english else '播放进度'
+    play, pause = ('Play', 'Pause') if english else ('播放', '暂停')
+    fullscreen, exit_fullscreen = ('Fullscreen', 'Exit fullscreen') if english else ('全屏', '退出全屏')
     options, figures = [], []
     for operator, label in ARCHITECTURE_OPERATORS.items():
         media = f'{assets}/{ARCHITECTURE_MEDIA[lang][operator]}'
@@ -207,9 +211,15 @@ def render_architecture_gallery(lang, assets):
         )
         figures.append(
             f'<figure class="architecture-overview" id="figure-{operator}" data-operator-video>'
-            f'<video controls playsinline preload="none" width="1740" height="1314" '
+            f'<div class="operator-player"><video controls playsinline muted preload="none" width="1740" height="1314" '
             f'poster="{media}.webp" aria-label="{description}">'
             f'<source src="{media}.mp4" type="video/mp4"><a href="{media}.mp4">{open_video}</a></video>'
+            f'<div class="video-controls" role="group" aria-label="{controls_label}" hidden>'
+            f'<button type="button" data-video-play data-pause-label="{pause}">{play}</button>'
+            f'<input type="range" data-video-progress min="0" max="0" step="0.01" value="0" '
+            f'aria-label="{progress_label}" disabled><span class="playback-time" aria-hidden="true">0:00 / 0:00</span>'
+            f'<button type="button" data-video-fullscreen data-exit-label="{exit_fullscreen}">{fullscreen}</button>'
+            f'</div></div>'
             f'<div class="video-chapters" role="group" aria-label="{chapter_label}" hidden>{"".join(chapters)}</div>'
             f'<figcaption><a href="{media}.gif">{open_gif}</a></figcaption></figure>'
         )

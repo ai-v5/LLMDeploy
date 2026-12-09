@@ -23,6 +23,7 @@ class Document(HTMLParser):
         self.anchor_links = []
         self.deployment_tabs = {}
         self.videos, self.video_sources = [], []
+        self.video_progress = []
         self.chapter_times = []
         self.operator_views = {}
         self.section_parents = {}
@@ -59,6 +60,8 @@ class Document(HTMLParser):
             self.videos.append(attrs)
         if tag == 'source' and attrs.get('type') == 'video/mp4':
             self.video_sources.append(attrs['src'])
+        if tag == 'input' and 'data-video-progress' in attrs:
+            self.video_progress.append(attrs)
         if tag == 'button' and 'data-seek' in attrs:
             self.chapter_times.append((attrs['data-seek'], attrs.get('aria-current')))
         if tag == 'input' and attrs.get('name') == 'operator-view':
@@ -236,9 +239,14 @@ class SiteTests(unittest.TestCase):
                         self.assertEqual(actual_media, expected_media)
                     self.assertEqual(len(document.videos), 3)
                     for video in document.videos:
-                        self.assertTrue({'controls', 'playsinline'} <= video.keys())
+                        self.assertTrue({'controls', 'playsinline', 'muted'} <= video.keys())
                         self.assertEqual(video['preload'], 'none')
                         self.assertNotIn('autoplay', video)
+                    self.assertEqual(len(document.video_progress), 3)
+                    for progress in document.video_progress:
+                        self.assertEqual(progress['type'], 'range')
+                        self.assertTrue(progress['aria-label'])
+                        self.assertIn('disabled', progress)
                     expected_chapters = [(f'{index * 3.2:.1f}', 'step' if index == 0 else None)
                                          for count in (7, 6, 7) for index in range(count)]
                     self.assertEqual(document.chapter_times, expected_chapters)
