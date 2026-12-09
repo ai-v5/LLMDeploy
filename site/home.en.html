@@ -1,81 +1,103 @@
 <main id="content">
-  <section class="hero">
+  <section class="hero" aria-labelledby="home-title">
     <div class="hero-inner">
-      <div class="hero-copy">
-        <h1>Train &amp; deploy<br>on Ascend</h1>
-        <p>Find training and inference deployment recipes by model, with pinned weights, data, versions, and verification details.</p>
-        <div class="hero-actions">
-          <a class="primary-action" href="#deployments">Browse deployments <span aria-hidden="true">↓</span></a>
-          <a class="secondary-action training-shortcut" href="#training">Browse training recipes <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-      <figure class="topology" aria-label="Single-node eight-card deployment">
-        <div class="topology-caption"><span>DeepInfer</span><span>DP8 / EP8</span></div>
-        <div class="node"><div class="chips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="node-label"><strong>Ascend 950DT</strong><span>1 node · 8 cards</span></div></div>
-      </figure>
+      <h1 id="home-title">Ascend deployment guides</h1>
+      <a class="operations-shortcut" href="#operations">Operations <span aria-hidden="true">↓</span></a>
     </div>
   </section>
-  <div class="home-content" id="deployments">
-    <section aria-labelledby="text-generation">
-      <div class="section-title"><h2 id="text-generation">Text generation</h2></div>
-      <div class="engine-grid">
-        <article class="engine-card">
-          <h3>Qwen4-35B-A3B</h3>
-          <a class="scheme-link" href="../docs/en/vllm-qwen4-w4a8-routed.md"><span>Routed W4A8<small>vLLM Ascend · Single-card text generation</small></span><span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/en/vllm-qwen4-fp8.md"><span>Official FP8<small>vLLM Ascend · Single-card 1M context</small></span><span aria-hidden="true">↗</span></a>
+  <div class="home-content">
+    <div class="deployment-panel" id="deployments">
+      <section aria-labelledby="text-generation">
+        <div class="section-title"><h2 id="text-generation">Text generation</h2></div>
+        <div class="engine-grid">
+          <article class="engine-card">
+            <p class="card-context">vLLM Ascend</p>
+            <h3>Qwen4-35B-A3B</h3>
+            <a class="scheme-link" href="../docs/en/vllm-qwen4-w4a8-routed.md"><span>Routed W4A8<small>Single-card text generation</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/en/vllm-qwen4-fp8.md"><span>Official FP8<small>Single-card 1M context</small></span><span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="engine-card">
+            <p class="card-context">DeepInfer</p>
+            <h3>DeepSeek-V4.1-Flash-1017</h3>
+            <a class="scheme-link" href="../docs/en/deepinfer-topologies.md"><span>Single- and two-node deployments<small>8 cards, 8P + 8D split, and 16-card EP16</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/en/deepinfer.md">API guide<span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/en/deepinfer-pool.md">Replica pool<span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="engine-card">
+            <p class="card-context">vLLM Ascend</p>
+            <h3>DeepSeek-V4.1-Flash-1017</h3>
+            <a class="scheme-link" href="../docs/en/vllm.md"><span>Single-node 8-card deployment<small>TP1 / DP8 / EP8</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/en/vllm-five-card.md"><span>Single-node 5-card deployment<small>TP1 / DP5 / EP5</small></span><span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+        <p class="verification-note">Limited native inference passed on both two-node DeepInfer topologies. Online API verification is pending.</p>
+      </section>
+      <section aria-labelledby="video-generation">
+        <div class="section-title"><h2 id="video-generation">Audio and video generation</h2></div>
+        <article class="video-card">
+          <div><h3>MiniMax-H3 Ref2VA</h3><p>Generate video with audio from reference images.</p></div>
+          <a href="../docs/en/minimax-h3.md">View deployment and verification guide <span aria-hidden="true">↗</span></a>
         </article>
-        <article class="engine-card">
-          <h3>DeepSeek-V4.1-Flash-1017 · DeepInfer</h3>
-          <a class="scheme-link" href="../docs/en/deepinfer-topologies.md"><span>Single- and two-node deployments<small>8 cards, 8P + 8D split, and 16-card EP16</small></span><span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/en/deepinfer.md">API guide<span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/en/deepinfer-pool.md">Replica pool<span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="engine-card">
-          <h3>DeepSeek-V4.1-Flash-1017 · vLLM Ascend</h3>
-          <a class="scheme-link" href="../docs/en/vllm.md"><span>Single-node 8-card deployment<small>TP1 / DP8 / EP8</small></span><span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/en/vllm-five-card.md"><span>Single-node 5-card deployment<small>TP1 / DP5 / EP5</small></span><span aria-hidden="true">↗</span></a>
-        </article>
-      </div>
-      <p class="verification-note">Limited native inference passed on both two-node DeepInfer topologies. Online API verification is pending.</p>
-    </section>
-    <section class="training-section" id="training" aria-labelledby="training-title">
+      </section>
+    </div>
+    <section class="deployment-panel" id="training" aria-labelledby="training-title">
       <div class="section-title">
-        <h2 id="training-title">Model training</h2>
-        <p class="training-model">Qwen4-35B-A3B <span>Ascend 950DT</span></p>
+        <h2 id="training-title">Qwen4-35B-A3B</h2>
+        <p class="section-context">Ascend 950DT</p>
       </div>
-      <div class="training-grid">
-        <a class="training-card" href="../docs/en/qwen4-training.md#fp8-lora">
+      <div class="engine-grid">
+        <a class="engine-card recipe-card" href="../docs/en/qwen4-training.md#fp8-lora">
           <h3>FP8-base LoRA</h3>
           <p>Train attention LoRA in BF16, then merge and export native FP8 weights.</p>
-          <span class="training-link">View recipe <span aria-hidden="true">↗</span></span>
+          <span class="recipe-link">View recipe <span aria-hidden="true">↗</span></span>
         </a>
-        <a class="training-card" href="../docs/en/qwen4-training.md#mxfp4-sft">
+        <a class="engine-card recipe-card" href="../docs/en/qwen4-training.md#mxfp4-sft">
           <h3>MXFP4 full SFT</h3>
           <p>Run full-parameter FSDP2 on eight cards with native W4A8 expert forwards.</p>
-          <span class="training-link">View recipe <span aria-hidden="true">↗</span></span>
+          <span class="recipe-link">View recipe <span aria-hidden="true">↗</span></span>
         </a>
-        <a class="training-card" href="../docs/en/qwen4-training.md#vq4-sft">
+        <a class="engine-card recipe-card" href="../docs/en/qwen4-training.md#vq4-sft">
           <h3>2-bit VQ4 full SFT</h3>
           <p>Train against fixed codebooks and scales, then export routed experts at 2.356 bits per weight.</p>
-          <span class="training-link">View recipe <span aria-hidden="true">↗</span></span>
+          <span class="recipe-link">View recipe <span aria-hidden="true">↗</span></span>
         </a>
       </div>
     </section>
-    <section aria-labelledby="video-generation">
-      <div class="section-title"><h2 id="video-generation">Audio and video generation</h2></div>
-      <article class="video-card">
-        <div class="video-mark" aria-hidden="true">▶</div>
-        <div><h3>MiniMax-H3 Ref2VA</h3><p>Generate video with audio from reference images.</p></div>
-        <a href="../docs/en/minimax-h3.md">View deployment and verification guide <span aria-hidden="true">↗</span></a>
-      </article>
-    </section>
-    <section aria-labelledby="operations">
-      <div class="section-title"><h2 id="operations">Operations and migration</h2></div>
+    <div class="deployment-panel" id="operators">
+      <section class="architecture-section" aria-labelledby="architecture-title">
+        <div class="section-title">
+          <h2 id="architecture-title">Operator modeling</h2>
+          <a class="section-link" href="../docs/en/ascend-950.md">Ascend 950DT architecture overview <span aria-hidden="true">↗</span></a>
+        </div>
+        <!-- ascend-950-overview -->
+      </section>
+      <section aria-labelledby="operators-title">
+        <div class="section-title">
+          <h2 id="operators-title">Operator builds and runtime dependencies</h2>
+          <p class="section-context">Ascend 950DT</p>
+        </div>
+        <div class="engine-grid">
+          <article class="engine-card">
+            <p class="card-context">vLLM Ascend</p>
+            <h3>CANNBot DSL operators</h3>
+            <a class="scheme-link" href="../docs/en/image-build.md#rebuild-the-operators"><span>Build mqsmla, qli and qsli<small>Pinned image, CANN version, and import checks</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/en/image-build.md"><span>Image migration and pinned patches</span><span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="engine-card">
+            <p class="card-context">DeepInfer</p>
+            <h3>Native Ascend extensions</h3>
+            <a class="scheme-link" href="../docs/en/deepinfer-topologies.md#1202-single-node-deployment"><span>Toolchain and dependency checks<small>DeepEP, DeepGEMM, and TileLang</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/en/deepinfer.md#obtain-the-runtime"><span>Build provenance and verification scope</span><span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+    </div>
+    <section class="operations" id="operations" aria-labelledby="operations-title">
+      <div class="section-title"><h2 id="operations-title">Operations and migration</h2></div>
       <div class="engine-grid">
         <article class="engine-card">
           <h3>Deployment preparation</h3>
           <a class="scheme-link" href="../docs/en/migration.md">Host migration and clients<span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/en/image-build.md">vLLM images and operator builds<span aria-hidden="true">↗</span></a>
           <a class="scheme-link" href="../docs/en/deployment-record.md">Deployment provenance<span aria-hidden="true">↗</span></a>
         </article>
         <article class="engine-card">

@@ -7,7 +7,7 @@ import unittest
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
-from scripts.build_site import ROOT, build, pages, slug, verification_files
+from scripts.build_site import ROOT, Links, build, pages, slug, verification_files
 
 
 class Document(HTMLParser):
@@ -15,6 +15,8 @@ class Document(HTMLParser):
         super().__init__()
         self.links, self.ids, self.meta, self.scripts = [], set(), {}, []
         self.anchor_links = []
+        self.deployment_tabs = {}
+        self.images = []
         self.lang, self.canonical, self.alternates, self.language_links = None, None, {}, {}
         self.feed(text)
 
@@ -34,8 +36,12 @@ class Document(HTMLParser):
             self.links.append(attrs['href'])
             if tag == 'a':
                 self.anchor_links.append(attrs['href'])
+                if attrs.get('id', '').startswith('tab-'):
+                    self.deployment_tabs[attrs['id'][4:]] = (attrs['href'], attrs.get('aria-current'))
         if tag == 'script' and 'src' in attrs:
             self.scripts.append(attrs['src'])
+        if tag == 'img' and 'src' in attrs:
+            self.images.append(attrs['src'])
         if tag == 'meta' and 'name' in attrs:
             self.meta[attrs['name']] = attrs.get('content')
 
@@ -83,6 +89,13 @@ class SiteTests(unittest.TestCase):
         ]:
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 pages({'pages': [invalid]})
+
+    def test_public_templates_reject_references_to_private_local_assets(self):
+        config = {'url': 'https://example.org/', 'repository': 'https://example.org/source', 'branch': 'main'}
+        for attribute in ('href', 'src'):
+            for target in ('../local/flow.js', '../%6cocal/flow.js'):
+                with self.subTest(attribute=attribute, target=target), self.assertRaisesRegex(ValueError, 'PRIVATE_DOCUMENT_LINK'):
+                    Links('site/home.html', config, {}, ROOT).feed(f'<a {attribute}="{target}"></a>')
 
     @unittest.skipUnless(importlib.util.find_spec('markdown'), 'Install site/requirements.txt for Pages verification')
     def test_landing_page_shows_core_deployments_without_documentation_chrome(self):
@@ -136,29 +149,55 @@ class SiteTests(unittest.TestCase):
                                'a5/950dt/vllm-qwen4-w4a8-routed.html'):
                     self.assertIn(public_url(prefix + linked), documents[prefix + 'index.html'].anchor_links)
                 home = documents[prefix + 'index.html']
-                self.assertIn('training', home.ids)
-                self.assertIn('#training', home.anchor_links)
+                self.assertTrue({'deployments', 'training', 'operators'} <= home.ids)
+                self.assertEqual(home.deployment_tabs, {
+                    'deployments': ('#deployments', 'location'),
+                    'training': ('#training', None),
+                    'operators': ('#operators', None),
+                })
+                self.assertIn(public_url(prefix + 'operators/ascend-950.html'), home.anchor_links)
                 recipe = public_url(prefix + 'training/qwen4.html')
                 for route in ('fp8-lora', 'mxfp4-sft', 'vq4-sft'):
                     self.assertIn(recipe + '#' + route, home.anchor_links)
                 model_document = (output / (prefix + 'a5/950dt/vllm-qwen4-w4a8-routed.html')).read_text(encoding='utf-8')
                 self.assertIn('W4A8_MXFP routed expert selected', model_document)
                 self.assertIn('--runtime=ascend', model_document)
-            expected = set(documents) | {'assets/style.css', 'assets/home.css', 'assets/analytics.js', 'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', []))
+            assets = {'style.css', 'home.css', 'home.js', 'ascend-950-overview.gif', 'analytics.js'}
+            expected = (set(documents) | {'assets/' + asset for asset in assets}
+                        | {'sitemap.xml', 'robots.txt', '.nojekyll'} | set(config.get('google_verification_files', [])))
             self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}, expected)
+            categories = {page['output']: page.get('category', 'deployments') for page in config['pages']}
             for name, document in documents.items():
-                if name not in ('index.html', 'en/index.html'):
+                landing = name in ('index.html', 'en/index.html')
+                relative_name = name.removeprefix('en/')
+                architecture = relative_name == 'operators/ascend-950.html'
+                if not landing:
                     rendered = (output / name).read_text(encoding='utf-8')
                     self.assertNotIn('desktop-nav', rendered)
                     self.assertNotIn('mobile-nav', rendered)
                     locale_home = public_url('en/index.html' if name.startswith('en/') else 'index.html')
+                    self.assertEqual(document.deployment_tabs, {
+                        anchor: (locale_home + '#' + anchor, 'location' if categories[relative_name] == anchor else None)
+                        for anchor in ('deployments', 'training', 'operators')
+                    })
                     allowed = {locale_home, *document.alternates.values()}
                     for link in document.anchor_links:
                         if link.startswith(config['url']):
                             self.assertIn(link.split('#', 1)[0].split('?', 1)[0], allowed, (name, link))
                 self.assertTrue({'analytics-consent', 'analytics-accept', 'analytics-reject', 'analytics-settings', 'analytics-storage-warning'} <= document.ids)
-                self.assertEqual(len(document.scripts), 1)
-                self.assertEqual((output / name).parent.joinpath(document.scripts[0]).resolve(), (output / 'assets/analytics.js').resolve())
+                scripts = {'analytics.js'}
+                if landing:
+                    scripts.add('home.js')
+                if landing or architecture:
+                    self.assertIn(
+                        (output / 'assets/ascend-950-overview.gif').resolve(),
+                        {(output / name).parent.joinpath(src).resolve() for src in document.images},
+                    )
+                self.assertEqual(
+                    {(output / name).parent.joinpath(script).resolve() for script in document.scripts},
+                    {(output / 'assets' / script).resolve() for script in scripts},
+                )
+                self.assertEqual(len(document.scripts), len(scripts))
                 self.assertTrue(document.meta['description'])
                 self.assertNotIn('google-site-verification', document.meta)
                 for link in document.links:
@@ -177,6 +216,22 @@ class SiteTests(unittest.TestCase):
             self.assertEqual({u.text for u in urls}, {public_url(name) for name in documents})
             with self.assertRaises(FileExistsError):
                 build(output)
+
+    @unittest.skipUnless(importlib.util.find_spec('markdown'), 'Install site/requirements.txt for Pages verification')
+    def test_public_architecture_contains_only_the_public_gif(self):
+        markers = ('data-ascend-950', 'data-chip-mode', 'data-active-paths',
+                   'const programs =', 'chip-pulse', 'ascend-950-private', 'ascend-950.js', 'ascend-950.css')
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'site'
+            build(output)
+            public_image = output / 'assets/ascend-950-overview.gif'
+            self.assertEqual(public_image.read_bytes(), (ROOT / 'site' / public_image.name).read_bytes())
+            self.assertEqual(public_image.read_bytes()[:6], b'GIF89a')
+            for path in output.rglob('*'):
+                if path.suffix in {'.html', '.js', '.css', '.json', '.svg'}:
+                    text = path.read_text(encoding='utf-8')
+                    for marker in markers:
+                        self.assertNotIn(marker, text, path.relative_to(output))
 
     def test_unicode_anchors(self):
         self.assertEqual(slug('DeepInfer 共享机器让机恢复', '-'), 'deepinfer-共享机器让机恢复')

@@ -1,81 +1,103 @@
 <main id="content">
-  <section class="hero">
+  <section class="hero" aria-labelledby="home-title">
     <div class="hero-inner">
-      <div class="hero-copy">
-        <h1>昇腾模型<br>训练与部署</h1>
-        <p>按模型查找训练和推理部署配方，核对权重、数据、版本与验收范围。</p>
-        <div class="hero-actions">
-          <a class="primary-action" href="#deployments">浏览部署方案 <span aria-hidden="true">↓</span></a>
-          <a class="secondary-action training-shortcut" href="#training">浏览训练配方 <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-      <figure class="topology" aria-label="单机八卡部署">
-        <div class="topology-caption"><span>DeepInfer</span><span>DP8 / EP8</span></div>
-        <div class="node"><div class="chips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="node-label"><strong>Ascend 950DT</strong><span>单机 · 8 卡</span></div></div>
-      </figure>
+      <h1 id="home-title">昇腾部署指南</h1>
+      <a class="operations-shortcut" href="#operations">运维与换机 <span aria-hidden="true">↓</span></a>
     </div>
   </section>
-  <div class="home-content" id="deployments">
-    <section aria-labelledby="text-generation">
-      <div class="section-title"><h2 id="text-generation">文本生成</h2></div>
-      <div class="engine-grid">
-        <article class="engine-card">
-          <h3>Qwen4-35B-A3B</h3>
-          <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-qwen4-w4a8-routed.md"><span>路由 W4A8<small>vLLM Ascend · 单卡文本生成</small></span><span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-qwen4-fp8.md"><span>官方 FP8<small>vLLM Ascend · 单卡 1M 文本部署</small></span><span aria-hidden="true">↗</span></a>
+  <div class="home-content">
+    <div class="deployment-panel" id="deployments">
+      <section aria-labelledby="text-generation">
+        <div class="section-title"><h2 id="text-generation">文本生成</h2></div>
+        <div class="engine-grid">
+          <article class="engine-card">
+            <p class="card-context">vLLM Ascend</p>
+            <h3>Qwen4-35B-A3B</h3>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-qwen4-w4a8-routed.md"><span>路由 W4A8<small>单卡文本生成</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-qwen4-fp8.md"><span>官方 FP8<small>单卡 1M 文本部署</small></span><span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="engine-card">
+            <p class="card-context">DeepInfer</p>
+            <h3>DeepSeek-V4.1-Flash-1017</h3>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md"><span>单机及双机部署<small>单机 8 卡、8P＋8D 分离、16 卡 EP16 混部</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer.md">API 指南<span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-pool.md">独立副本池<span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="engine-card">
+            <p class="card-context">vLLM Ascend</p>
+            <h3>DeepSeek-V4.1-Flash-1017</h3>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm.md"><span>单机 8 卡部署<small>TP1 / DP8 / EP8</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-five-card.md"><span>单机 5 卡部署<small>TP1 / DP5 / EP5</small></span><span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+        <p class="verification-note">DeepInfer 双机方案已完成有限的原生推理验证，双机在线 API 尚未验收。</p>
+      </section>
+      <section aria-labelledby="video-generation">
+        <div class="section-title"><h2 id="video-generation">音视频生成</h2></div>
+        <article class="video-card">
+          <div><h3>MiniMax-H3 Ref2VA</h3><p>用参考图片生成带音频的视频。</p></div>
+          <a href="../docs/guides/minimax-h3.md">查看部署与验收指南 <span aria-hidden="true">↗</span></a>
         </article>
-        <article class="engine-card">
-          <h3>DeepSeek-V4.1-Flash-1017 · DeepInfer</h3>
-          <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md"><span>单机及双机部署<small>单机 8 卡、8P＋8D 分离、16 卡 EP16 混部</small></span><span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer.md">API 指南<span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-pool.md">独立副本池<span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="engine-card">
-          <h3>DeepSeek-V4.1-Flash-1017 · vLLM Ascend</h3>
-          <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm.md"><span>单机 8 卡部署<small>TP1 / DP8 / EP8</small></span><span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/deployments/a5/950dt/vllm-five-card.md"><span>单机 5 卡部署<small>TP1 / DP5 / EP5</small></span><span aria-hidden="true">↗</span></a>
-        </article>
-      </div>
-      <p class="verification-note">DeepInfer 双机方案已完成有限的原生推理验证，双机在线 API 尚未验收。</p>
-    </section>
-    <section class="training-section" id="training" aria-labelledby="training-title">
+      </section>
+    </div>
+    <section class="deployment-panel" id="training" aria-labelledby="training-title">
       <div class="section-title">
-        <h2 id="training-title">模型训练</h2>
-        <p class="training-model">Qwen4-35B-A3B <span>Ascend 950DT</span></p>
+        <h2 id="training-title">Qwen4-35B-A3B</h2>
+        <p class="section-context">Ascend 950DT</p>
       </div>
-      <div class="training-grid">
-        <a class="training-card" href="../docs/training/qwen4.md#fp8-lora">
+      <div class="engine-grid">
+        <a class="engine-card recipe-card" href="../docs/training/qwen4.md#fp8-lora">
           <h3>FP8 底座 LoRA</h3>
           <p>用 BF16 训练注意力 LoRA，合并并导出原生 FP8 权重。</p>
-          <span class="training-link">查看配方 <span aria-hidden="true">↗</span></span>
+          <span class="recipe-link">查看配方 <span aria-hidden="true">↗</span></span>
         </a>
-        <a class="training-card" href="../docs/training/qwen4.md#mxfp4-sft">
+        <a class="engine-card recipe-card" href="../docs/training/qwen4.md#mxfp4-sft">
           <h3>MXFP4 全参 SFT</h3>
           <p>8 卡 FSDP2 全参训练，使用原生 W4A8 专家前向。</p>
-          <span class="training-link">查看配方 <span aria-hidden="true">↗</span></span>
+          <span class="recipe-link">查看配方 <span aria-hidden="true">↗</span></span>
         </a>
-        <a class="training-card" href="../docs/training/qwen4.md#vq4-sft">
+        <a class="engine-card recipe-card" href="../docs/training/qwen4.md#vq4-sft">
           <h3>2-bit VQ4 全参 SFT</h3>
           <p>按固定码本和尺度训练，输出 2.356 bit/权重的专家格式。</p>
-          <span class="training-link">查看配方 <span aria-hidden="true">↗</span></span>
+          <span class="recipe-link">查看配方 <span aria-hidden="true">↗</span></span>
         </a>
       </div>
     </section>
-    <section aria-labelledby="video-generation">
-      <div class="section-title"><h2 id="video-generation">音视频生成</h2></div>
-      <article class="video-card">
-        <div class="video-mark" aria-hidden="true">▶</div>
-        <div><h3>MiniMax-H3 Ref2VA</h3><p>用参考图片生成带音频的视频。</p></div>
-        <a href="../docs/guides/minimax-h3.md">查看部署与验收指南 <span aria-hidden="true">↗</span></a>
-      </article>
-    </section>
-    <section aria-labelledby="operations">
-      <div class="section-title"><h2 id="operations">运维与换机</h2></div>
+    <div class="deployment-panel" id="operators">
+      <section class="architecture-section" aria-labelledby="architecture-title">
+        <div class="section-title">
+          <h2 id="architecture-title">算子建模</h2>
+          <a class="section-link" href="../docs/operators/ascend-950.md">昇腾 950DT 架构简图 <span aria-hidden="true">↗</span></a>
+        </div>
+        <!-- ascend-950-overview -->
+      </section>
+      <section aria-labelledby="operators-title">
+        <div class="section-title">
+          <h2 id="operators-title">算子构建与运行依赖</h2>
+          <p class="section-context">Ascend 950DT</p>
+        </div>
+        <div class="engine-grid">
+          <article class="engine-card">
+            <p class="card-context">vLLM Ascend</p>
+            <h3>CANNBot DSL 算子</h3>
+            <a class="scheme-link" href="../docs/image-build.md#从固定基础镜像重新编译-dsl-算子"><span>编译 mqsmla、qli、qsli<small>固定镜像、CANN 版本与导入校验</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/image-build.md"><span>镜像迁移与版本补丁</span><span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="engine-card">
+            <p class="card-context">DeepInfer</p>
+            <h3>昇腾原生扩展</h3>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer-topologies.md#1202-单机八卡部署记录"><span>工具链与依赖核对<small>DeepEP、DeepGEMM 与 TileLang</small></span><span aria-hidden="true">↗</span></a>
+            <a class="scheme-link" href="../docs/deployments/a5/950dt/deepinfer.md#构建来源与边界"><span>构建来源与验收范围</span><span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+    </div>
+    <section class="operations" id="operations" aria-labelledby="operations-title">
+      <div class="section-title"><h2 id="operations-title">运维与换机</h2></div>
       <div class="engine-grid">
         <article class="engine-card">
           <h3>部署准备</h3>
           <a class="scheme-link" href="../docs/migration.md">换机与客户端配置<span aria-hidden="true">↗</span></a>
-          <a class="scheme-link" href="../docs/image-build.md">vLLM 镜像与编译<span aria-hidden="true">↗</span></a>
           <a class="scheme-link" href="../docs/deployment-record.md">部署来源记录<span aria-hidden="true">↗</span></a>
         </article>
         <article class="engine-card">
