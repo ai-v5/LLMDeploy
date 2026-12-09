@@ -13,8 +13,13 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 HOME_SOURCES = {'index.html': 'site/home.html', 'en/index.html': 'site/home.en.html'}
 ARCHITECTURE_PAGE = 'operators/ascend-950.html'
-ARCHITECTURE_GIFS = {'zh-CN': 'ascend-950-overview.gif', 'en': 'ascend-950-overview.en.gif'}
-PUBLIC_ASSETS = ('style.css', 'home.css', 'home.js', 'analytics.js', *ARCHITECTURE_GIFS.values())
+ARCHITECTURE_OPERATORS = {'megamoe': 'MegaMoE', 'fa': 'FA', 'dsa': 'DSA'}
+ARCHITECTURE_GIFS = {
+    lang: {operator: f'ascend-950-{operator}{suffix}.gif' for operator in ARCHITECTURE_OPERATORS}
+    for lang, suffix in (('zh-CN', ''), ('en', '.en'))
+}
+PUBLIC_ASSETS = ('style.css', 'home.css', 'home.js', 'analytics.js',
+                 *(gif for locale in ARCHITECTURE_GIFS.values() for gif in locale.values()))
 DEPLOYMENT_TABS = (
     ('deployments', '推理部署', 'Inference'),
     ('training', '训练部署', 'Training'),
@@ -160,6 +165,28 @@ def verification_files(config, root):
     return files
 
 
+def render_architecture_gallery(lang, assets):
+    legend = 'Operator animation' if lang == 'en' else '选择算子动画'
+    open_gif = 'Open full-size GIF' if lang == 'en' else '打开原尺寸 GIF'
+    options, figures = [], []
+    for operator, label in ARCHITECTURE_OPERATORS.items():
+        gif = f'{assets}/{ARCHITECTURE_GIFS[lang][operator]}'
+        checked = ' checked' if operator == 'megamoe' else ''
+        description = (f'Ascend 950DT · {label} forward pipeline'
+                       if lang == 'en' else f'昇腾 950DT · {label} 前向流水')
+        options.append(
+            f'<input type="radio" name="operator-view" id="show-{operator}"{checked}>'
+            f'<label for="show-{operator}">{label}</label>'
+        )
+        figures.append(
+            f'<figure class="architecture-overview" id="figure-{operator}">'
+            f'<img src="{gif}" alt="{description}" width="1160" height="875" decoding="async" loading="lazy">'
+            f'<figcaption><a href="{gif}">{open_gif}</a></figcaption></figure>'
+        )
+    return (f'<fieldset class="architecture-gallery"><legend>{legend}</legend>'
+            f'<div class="architecture-options">{"".join(options)}</div>{"".join(figures)}</fieldset>')
+
+
 def render_page(page, config, content, verification):
     lang = page['lang']
     labels = LABELS[lang]
@@ -199,16 +226,7 @@ def render_page(page, config, content, verification):
 
     assets = posixpath.relpath('assets', posixpath.dirname(page['output']) or '.')
     if architecture:
-        gif = f'{assets}/{ARCHITECTURE_GIFS[lang]}'
-        description = ('Ascend 950DT architecture and forward pipelines for MegaMoE, FlashAttention, and DSA'
-                       if lang == 'en' else '昇腾 950DT 芯片架构及 MegaMoE、FlashAttention 和 DSA 前向流水')
-        open_gif = 'Open full-size GIF' if lang == 'en' else '打开原尺寸 GIF'
-        figure = (
-            '<figure class="architecture-overview">'
-            f'<img src="{gif}" alt="{description}" width="1160" height="936" decoding="async" loading="lazy">'
-            f'<figcaption><a href="{gif}">{open_gif}</a></figcaption></figure>'
-        )
-        content = content.replace('<!-- ascend-950-overview -->', figure)
+        content = content.replace('<!-- ascend-950-overview -->', render_architecture_gallery(lang, assets))
     home_style = f'<link rel="stylesheet" href="{assets}/home.css">' if landing else ''
     home_script = f'<script src="{assets}/home.js" defer></script>' if landing else ''
     meta = f'<meta name="google-site-verification" content="{verification}">' if verification else ''
