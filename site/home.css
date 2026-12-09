@@ -145,6 +145,59 @@ html[lang="zh-CN"] .hero-copy h1 { letter-spacing: -.037em; }
   color: var(--muted);
   font-size: .87rem;
 }
+.training-section {
+  padding: clamp(1rem, 3vw, 2rem);
+  scroll-margin-top: 1.25rem;
+  border: 1px solid #bcd5c8;
+  border-radius: 1.1rem;
+  background: #edf6f1;
+}
+.training-model {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .6rem;
+  margin: 0;
+  color: #214d3d;
+  font-size: .91rem;
+  font-weight: 700;
+}
+.training-model span { color: var(--muted); font-weight: 540; }
+.training-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .8rem;
+  margin-top: 1.1rem;
+}
+.training-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1rem;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid #c7ddd0;
+  border-radius: .75rem;
+  background: var(--white);
+}
+.training-card:hover, .training-card:focus-visible { border-color: #47806a; }
+.training-card h3 { margin: 0; line-height: 1.35; font-size: 1.1rem; }
+.training-card p { margin: .45rem 0 1rem; color: var(--muted); font-size: .89rem; }
+.training-link {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: auto;
+  color: #1d674f;
+  font-size: .86rem;
+  font-weight: 700;
+}
+.training-card:hover .training-link { text-decoration: underline; }
+.training-shortcut {
+  padding: .59rem .85rem;
+  border: 1px solid #a9cfba80;
+  border-radius: .52rem;
+}
+.training-shortcut:hover { background: #d8f6e417; }
 @media (max-width: 760px) {
   .hero-inner { grid-template-columns: 1fr; padding-block: 2.85rem; }
   .topology { width: min(100%, 24rem); }

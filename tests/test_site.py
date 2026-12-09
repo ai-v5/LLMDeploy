@@ -135,6 +135,12 @@ class SiteTests(unittest.TestCase):
                 for linked in ('migration.html', 'a5/950dt/deepinfer-topologies.html',
                                'a5/950dt/vllm-qwen4-w4a8-routed.html'):
                     self.assertIn(public_url(prefix + linked), documents[prefix + 'index.html'].anchor_links)
+                home = documents[prefix + 'index.html']
+                self.assertIn('training', home.ids)
+                self.assertIn('#training', home.anchor_links)
+                recipe = public_url(prefix + 'training/qwen4.html')
+                for route in ('fp8-lora', 'mxfp4-sft', 'vq4-sft'):
+                    self.assertIn(recipe + '#' + route, home.anchor_links)
                 model_document = (output / (prefix + 'a5/950dt/vllm-qwen4-w4a8-routed.html')).read_text(encoding='utf-8')
                 self.assertIn('W4A8_MXFP routed expert selected', model_document)
                 self.assertIn('--runtime=ascend', model_document)
