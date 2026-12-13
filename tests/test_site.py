@@ -174,7 +174,8 @@ class SiteTests(unittest.TestCase):
                 for retired in ('deployments.html', 'new-platform.html', 'publishing.html'):
                     self.assertNotIn(prefix + retired, documents)
                 for linked in ('migration.html', 'a5/950dt/deepinfer-topologies.html',
-                               'a5/950dt/vllm-qwen4-w4a8-routed.html'):
+                               'a5/950dt/vllm-qwen4-w4a8-routed.html',
+                               'a2/910b2/deepseek-v41-flash-1017.html'):
                     self.assertIn(public_url(prefix + linked), documents[prefix + 'index.html'].anchor_links)
                 home = documents[prefix + 'index.html']
                 self.assertTrue({'deployments', 'training', 'operators', 'operations'} <= home.ids)

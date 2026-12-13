@@ -1,6 +1,6 @@
 # LLMDeploy
 
-分享大模型部署配方、版本锁定、构建方法与换机步骤。当前覆盖 **A5 / Ascend 950DT**：vLLM Ascend 单机 8 卡，以及 DeepInfer 的**单机 8 卡、双机 8P＋8D 分离、双机 16 卡 EP16 混部**。单机 API 与双机原生推理的验证范围分别说明。
+分享大模型部署配方、版本锁定、构建方法与换机步骤。当前覆盖 **A2 / Ascend 910B2** 的 vLLM Ascend 单机 8 卡，以及 **A5 / Ascend 950DT** 的 vLLM Ascend 和 DeepInfer 单机与双机方案。各指南分别说明 API 或原生推理的验证范围。
 
 **[在线文档](https://ai-v5.github.io/LLMDeploy/)** · [部署目录](docs/deployments/README.md) · [网站发布与搜索发现](docs/pages.md)
 
@@ -25,7 +25,7 @@
 | `records/` / `tests/` | 不含敏感信息和性能数据的来源记录、本地回归 |
 | `local/` / `.codex/worktrees/` | 被忽略的私有配置、临时工件与独立开发目录 |
 
-A2、A3 后续沿同一格式增加实际型号与引擎，不继承 A5 的设备清单、拓扑、内存预算或验收结论。
+新增硬件或引擎沿用同一格式，按实际型号重新验证设备、拓扑与内存条件。
 
 ## 共用服务与运维
 
