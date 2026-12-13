@@ -33,9 +33,16 @@
     },
     {
       "generation": "A2",
-      "status": "planned-not-validated",
-      "hardware_model": null,
-      "engines": []
+      "hardware_model": "910B2",
+      "status": "historical-use",
+      "engines": [
+        {
+          "engine": "vllm-ascend",
+          "recipe": "recipes/a2/910b2/vllm-ascend/deepseek-v4.1-flash-1017-w4a8/recipe.json",
+          "guide": "docs/deployments/a2/910b2/vllm.md",
+          "path_note": "Single-node 1017 W4A8 with short-text API verification. Revalidate rebuilt artifacts."
+        }
+      ]
     },
     {
       "generation": "A3",

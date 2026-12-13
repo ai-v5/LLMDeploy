@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "platform": {
+    "generation": "A2",
+    "hardware_model": "910B2",
+    "card_count": 8,
+    "hbm_gib_per_card": 64
+  },
+  "model": {
+    "repository": "chiro2001/DeepSeek-V4.1-Flash-1017-w4a8-Ascend",
+    "source": "https://www.modelscope.cn/models/chiro2001/DeepSeek-V4.1-Flash-1017-w4a8-Ascend",
+    "revision": "18291cb3607cef10558c202d6ad8edd62288bab0",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "ee14fb935c8082b3f1cd93a7d465816d13ca821bfd22531635065b17fd21c19a",
+    "served_name": "deepseek-v41-flash-1017-w4a8"
+  },
+  "image": {
+    "base_repository": "quay.nju.edu.cn/ascend/vllm-ascend",
+    "base_manifest_digest": "sha256:0713ca300d55cd907a8beb9fca2444d8f2cf18036e9652f73a636d3dc54fc2a4",
+    "platform": "linux/arm64",
+    "local_build_tag": "dsv41-1017-a2:v9"
+  },
+  "runtime": {
+    "source": "https://github.com/chiro2001/deepseek-v4.1-flash-ascend910B",
+    "source_commit": "889a6a92797d94ee2c7f6fc59a89bc9a7156b261",
+    "vllm": "0.27.1",
+    "cann": "9.1.0",
+    "observed_host_driver": "25.5.1"
+  },
+  "source_fix": {
+    "path": "patches/files/draft/dsa_v1.py",
+    "snapshot_file": "release/runtime/dsa_v1.py",
+    "before_sha256": "6221779f445a14f9a5fce9b3e9b8f37095b694751c6ff2e37e7c4369f447f358",
+    "after_sha256": "b7ace0e1b6f7fec381feedaafe14b1665fa63e61ebb61a1a88688a81c01d5a61"
+  },
+  "serving": {
+    "tensor_parallel_size": 8,
+    "data_parallel_size": 1,
+    "expert_parallel_size": 8,
+    "context_limit": 1048576,
+    "max_num_seqs": 16,
+    "max_num_batched_tokens": 8192,
+    "speculative_method": "dspark",
+    "speculative_tokens": 5,
+    "prefix_cache": true,
+    "draft_graph": true
+  },
+  "evidence": {
+    "status": "historical-use",
+    "verified": [
+      "eight-card-model-load",
+      "model-list",
+      "short-chat-completions",
+      "sse-termination"
+    ],
+    "rebuild_requires_verification": true
+  }
+}
