@@ -21,6 +21,7 @@ from transformers import Qwen4MoeConfig
 from transformers.models.qwen4_moe.modeling_qwen4_moe import Qwen4MoeTextModel
 
 from evaluate import answer
+from mxfp8 import MXFP8, OrderedDispatch, Projection, buckets
 
 REVISION = "4d35041fcd017a5608bd83bb65388757919d029c"
 OPTIONS = {"max_tokens": 8}
@@ -63,11 +64,13 @@ class FullQwen4(nn.Module):
         self.model = nn.Module()
         self.model.language_model = Qwen4MoeTextModel(config)
         self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
+        self.mx8 = MXFP8() if mode == "mxfp8" else None
         for layer in self.model.language_model.layers:
             layer.gradient_checkpointing = True
             layer._gradient_checkpointing_func = partial(checkpoint, use_reentrant=False)
             experts = layer.mlp.experts
             experts.low_precision = mode
+            experts.mx8 = self.mx8
             experts.forward = MethodType(routed_forward, experts)
             experts.fixed_order_reduce = True
 
@@ -78,6 +81,7 @@ class FullQwen4(nn.Module):
         return self.lm_head(hidden[select])
 
 
+@torch.no_grad()
 def load_prepared(work, model, table_key, ple, rank, world, projected):
     by_file = defaultdict(list)
     index = json.loads((work / "model.safetensors.index.json").read_bytes())["weight_map"]
@@ -129,8 +133,21 @@ def make_model(weights, mode, device, rank, world, projected=None):
     mesh = init_device_mesh("npu", (world,))
     mixed = MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32, cast_forward_inputs=False)
     fsdp = partial(fully_shard, mesh=mesh, mp_policy=mixed, reshard_after_forward=True, ignored_params={ple.weight})
-    for child in (core.embed_tokens, *core.layers, model.lm_head, model):
-        fsdp(child)
+    fsdp(core.embed_tokens)
+    full_precision = set()
+    for block in core.layers:
+        if mode == "mxfp8":
+            # Quantize directly from the FP32 master. The parent casts its own weights to BF16.
+            experts = block.mlp.experts
+            params = set(experts.parameters())
+            full_precision.update(params)
+            policy = MixedPrecisionPolicy(param_dtype=None, reduce_dtype=torch.float32, cast_forward_inputs=False)
+            fully_shard(experts, mesh=mesh, mp_policy=policy, reshard_after_forward=True)
+            fsdp(block, ignored_params={ple.weight} | params)
+        else:
+            fsdp(block)
+    fsdp(model.lm_head)
+    fsdp(model, ignored_params={ple.weight} | full_precision)
     table = ple._parameters.pop("weight")
     try:
         model.to_empty(device=device)
@@ -148,24 +165,35 @@ def routed_forward(experts, hidden, indices, weights):
     routes = indices.reshape(-1)
     counts = torch.bincount(routes.cpu(), minlength=experts.num_experts).tolist()
     active = [expert for expert, count in enumerate(counts) if count]
+    if not active:
+        return torch.zeros_like(hidden)
     order = torch.argsort(routes, stable=True)
     token_ids = order // indices.shape[-1]
-    ordered = hidden.index_select(0, token_ids)
-    if experts.gate_up_proj.requires_grad:
+    if experts.mx8 is not None and experts.mx8.ordered_input_grad:
+        ordered = OrderedDispatch.apply(hidden, order, indices.shape[-1])
+    else:
+        ordered = hidden.index_select(0, token_ids)
+    if experts.mx8 is not None or experts.gate_up_proj.requires_grad:
         active_tensor = indices.new_tensor(active)
         gate_up = experts.gate_up_proj.index_select(0, active_tensor)
         down = experts.down_proj.index_select(0, active_tensor)
     else:
         gate_up = experts.gate_up_proj
         down = experts.down_proj
-    start, output = 0, []
-    for pos, expert in enumerate(active):
-        end = start + counts[expert]
-        weight_index = pos if experts.gate_up_proj.requires_grad else expert
-        gate, up = RoutedProjection.apply(ordered[start:end], gate_up[weight_index], experts.low_precision).chunk(2, -1)
-        output.append(RoutedProjection.apply(experts.act_fn(gate) * up, down[weight_index], experts.low_precision))
-        start = end
-    combined = torch.cat(output) * weights.reshape(-1)[order, None]
+    if experts.mx8 is not None:
+        groups = list(buckets([counts[i] for i in active], hidden.device))
+        gate, up = Projection.apply(ordered, gate_up, groups, experts.mx8).chunk(2, -1)
+        output = Projection.apply(experts.act_fn(gate) * up, down, groups, experts.mx8)
+    else:
+        start, outputs = 0, []
+        for pos, expert in enumerate(active):
+            end = start + counts[expert]
+            weight_index = pos if experts.gate_up_proj.requires_grad else expert
+            gate, up = RoutedProjection.apply(ordered[start:end], gate_up[weight_index], experts.low_precision).chunk(2, -1)
+            outputs.append(RoutedProjection.apply(experts.act_fn(gate) * up, down[weight_index], experts.low_precision))
+            start = end
+        output = torch.cat(outputs)
+    combined = output * weights.reshape(-1)[order, None]
     if getattr(experts, "fixed_order_reduce", False):
         ordered = torch.empty_like(combined).index_copy(0, order, combined)
         return ordered.reshape(hidden.shape[0], indices.shape[-1], hidden.shape[-1]).sum(

@@ -1,12 +1,18 @@
 # Qwen4-35B-A3B training recipes
 
-These three recipes cover text-only training on Ascend 950DT. They pin the official FP8 source revision and the SemEval-2026 Task 11 inputs, and apply loss only to assistant answers. Checkpoint selection uses 160 development examples. The held-out evaluation uses all 191 official test examples.
+These recipes cover text-only training on Ascend 950DT. They pin the official FP8 source revision and the SemEval-2026 Task 11 inputs, and apply loss only to assistant answers. Checkpoint selection uses 160 development examples. The held-out evaluation uses all 191 official test examples.
 
 ## FP8 LoRA
 
 Freeze the base and train LoRA on attention projections. Decode the official FP8 base using its original scales and run training forward and backward in BF16. Export by computing the LoRA merge in FP32 and writing only the adapted BF16 projections while preserving the original native FP8 tensors and scales.
 
 [Environment, training, resume, and native FP8 export](../../training/qwen4-35b-a3b-text-lora/README.md)
+
+## MXFP8 SFT
+
+Use native MXFP8 matrix multiplication for the forward pass, input gradients and weight gradients of the routed gate_up and down projections. Full-parameter updates keep FP32 master weights. A BF16 backward control keeps the same MXFP8 forward pass. Compare the base and the dev-selected checkpoint on SemEval and MMLU-Pro.
+
+[Training, BF16 backward control and checkpoint evaluation](../../training/qwen4-35b-a3b-quantized-sft/README.md#原生-mxfp8)
 
 ## MXFP4 SFT
 
