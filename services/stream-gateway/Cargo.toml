@@ -1,0 +1,26 @@
+[package]
+name = "stream-gateway"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+async-stream = "0.3"
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+bytes = "1"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+subtle = "2"
+tokenizers = { version = "=0.23.2", default-features = false, features = ["onig"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net", "sync", "time", "fs", "io-util"] }
+
+[dev-dependencies]
+tower = {version = "0.5", features = ["util"]}
+
+[profile.release]
+opt-level = 2
+strip = true
